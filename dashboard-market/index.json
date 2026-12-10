@@ -1,0 +1,68 @@
+{
+  "schema": "morz.dashboard-market/1",
+  "updatedAt": "2026-12-07",
+  "items": [
+    {
+      "id": "official/template/bento",
+      "type": "template",
+      "name": "卡片工作台",
+      "description": "搜索、今日、任务与写作图表组成的总览工作台。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "builtin:bento",
+      "official": true
+    },
+    {
+      "id": "official/template/hearth",
+      "type": "template",
+      "name": "沉浸壁纸主页",
+      "description": "全宽壁纸、磨砂日历与图标启动台。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "builtin:hearth",
+      "official": true
+    },
+    {
+      "id": "official/template/notion",
+      "type": "template",
+      "name": "极简知识库",
+      "description": "公告、分类书签、项目进度与最近/随机回顾。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "builtin:notion",
+      "official": true
+    },
+    {
+      "id": "official/template/focus",
+      "type": "template",
+      "name": "每日专注工作室",
+      "description": "今日日记、番茄钟、到期任务与里程碑。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "builtin:focus",
+      "official": true
+    },
+    {
+      "id": "official/template/project",
+      "type": "template",
+      "name": "项目管理中心",
+      "description": "写作节奏、项目进度、逾期任务与数据表。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "builtin:project",
+      "official": true
+    },
+    {
+      "id": "official/component/daily-quote",
+      "type": "component",
+      "name": "每日金句",
+      "description": "每天稳定显示一句，点一下换一句。",
+      "version": "1.0.0",
+      "minApp": "0.3.0",
+      "url": "components/daily-quote.json",
+      "sha256": "ba96834061fc24e987c278932d36b461bc19baeaefda0e1b038398da700d587c",
+      "official": true,
+      "author": "Morz"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+function e(e){return e.indexOf(`|`)}function t(t){let i=e(t);return i>0?{href:t.slice(0,i).replace(/\\+$/,``).trim(),title:n(t.slice(i+1).trim()),isAlias:!0}:{href:t.trim(),title:r(t.trim()),isAlias:!1}}function n(e){return e.replace(/\\\|/g,`|`)}function r(e){let t=e.split(`/`).pop()??e,n=t.lastIndexOf(`.`);return(n>0?t.slice(0,n):t).replace(/#/g,` > `)}export{n,e as r,t};

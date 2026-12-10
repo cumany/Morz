@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "name": "Morz 官方索引",
+  "updatedAt": "2026-12-10",
+  "plugins": [
+    {
+      "id": "morz.extract-note",
+      "name": "摘出为新文档",
+      "category": "editing",
+      "description": "把选中的内容摘出为新文档，原文替换为指向它的链接。",
+      "author": "Morz",
+      "repo": "cumany/morz-extract-note",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.4",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "editor:insert",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-extract-note",
+      "stars": 0,
+      "pushedAt": "2026-11-19",
+      "sha256": {
+        "manifest": "89baf70a6b8c6c34663a49c0f6917ca972ea8f55fdeb27d77699b0bb937b90ad",
+        "main": "c09dfde1add9a4403f4fd6a9c7a003091be7ddc617821436ef4e94ad9b0309d7"
+      }
+    },
+    {
+      "id": "morz.reading-progress",
+      "name": "阅读进度",
+      "category": "navigation",
+      "description": "在状态栏显示当前文档的阅读进度和剩余时间。",
+      "author": "Morz",
+      "repo": "cumany/morz-reading-progress",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.0",
+      "permissions": [
+        "workspace",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-reading-progress",
+      "stars": 0,
+      "pushedAt": "2026-11-14",
+      "sha256": {
+        "manifest": "fdbc9f5b66c03c5cb34935314bf6412a0f5f53bea96ce6cfef9bb5ded594f755",
+        "main": "e09722ad97a9e793d9d7215b216426a09c44c684a3247cba0a662814bcfbc6c3"
+      }
+    },
+    {
+      "id": "morz.unused-assets",
+      "name": "未引用资源清理",
+      "category": "files",
+      "description": "扫描全库没有被任何 Markdown 引用的图片与附件，勾选后移入回收站。",
+      "author": "Morz",
+      "repo": "cumany/morz-unused-assets",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.4",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "views",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-unused-assets",
+      "stars": 0,
+      "pushedAt": "2026-11-19",
+      "sha256": {
+        "manifest": "c510168248bfe3fa6a00e3ed7d031f468e5532ff80ea6086ab1e095ff153e9f6",
+        "main": "3455eaa353e11de6e2b4549f705d2d6b38469aff8571549bddd344d1e97af4d9"
+      }
+    },
+    {
+      "id": "smart-filter",
+      "name": "智能筛选",
+      "category": "data",
+      "description": "按目录/标签/frontmatter 条件筛选全库文件，表格/列表/画廊视图，支持分页、结果内快速筛选、排序、选列与预设；frontmatter 标量可直接就地编辑。",
+      "author": "Morz",
+      "repo": "cumany/morz-smart-filter",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.0",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "views",
+        "settings"
+      ],
+      "changelog": "1.0.1：补充分类元数据（数据任务）。",
+      "stars": 0,
+      "pushedAt": "2026-11-14",
+      "sha256": {
+        "manifest": "a02941e7dce7eb6720e0907bf2fac15b6b0ec013a3e84d20037fea4edd9ab75f",
+        "main": "fa03990a316fd7cafde74f2aa9db0746855638f8b84ad39cc87e13e20a44591e"
+      },
+      "icon": "icon.svg"
+    },
+    {
+      "id": "morz.drawio",
+      "name": "drawio",
+      "category": "visualization",
+      "description": "渲染 drawio 图（官方 GraphViewer），XML 内联可离线。",
+      "author": "Morz",
+      "repo": "cumany/morz-drawio",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.3.5",
+      "permissions": [
+        "http"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-drawio",
+      "sha256": {
+        "manifest": "760528daf9210413fb2c84b7d590715e8d4cae0d168266dbb2938c30db2de826",
+        "main": "b635b7a11c4b032dd3fa941cf37b68e37c96cfb1753f6a6bfc295135148ae1ca"
+      }
+    },
+    {
+      "id": "morz.plantuml",
+      "name": "PlantUML",
+      "category": "visualization",
+      "description": "PlantUML 图离线渲染：Rust 原生引擎，无需 Java / Graphviz，源码不出本机。",
+      "author": "Morz",
+      "repo": "cumany/morz-plantuml",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.3.5",
+      "permissions": [
+        "http"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-plantuml",
+      "sha256": {
+        "manifest": "474b27cfceefb40ec682338d3c8be4b04b5d2b117ae26b85079b608d6d0f9762",
+        "main": "c905f6b529d7add0cc4742be60d55cb4df18344ab81ae830b476574a1395c868"
+      }
+    },
+    {
+      "id": "morz.pet",
+      "name": "Momo",
+      "nameI18n": {
+        "zh": "墨墨"
+      },
+      "category": "fun",
+      "description": "A tuxedo cat that types along with you, naps when idle, grows with your writing, and peeks from the bottom edge.",
+      "descriptionI18n": {
+        "zh": "墨与纸的桌宠小猫：跟着你敲键盘、闲置打盹、按码字数长大，还会躲在窗口底边只露耳朵。"
+      },
+      "author": "Morz",
+      "repo": "cumany/morz-pet",
+      "version": "1.0.2",
+      "tag": "v1.0.2",
+      "minAppVersion": "0.3.8",
+      "permissions": [
+        "settings",
+        "views"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.2：喵龄与养成恢复为 60 秒节奏保存，并在互动/升级/关窗时补写；另保留本地恢复快照，更新或卸载重装后不再清零。右键互动延长到 2–3.2 秒，动作期间卡片内外的鼠标移动都不会抢视线。",
+      "homepage": "https://github.com/cumany/morz-pet",
+      "stars": 0,
+      "pushedAt": "2026-12-10",
+      "sha256": {
+        "manifest": "f7b9fbea50c0ded6e53301aaf3859bad1689375899a4cc5243946259de259d87",
+        "main": "e346f46ce14343a676e37f18856ff301082edc560de07ca9fd88012132c4259e"
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "blue-topaz",
+      "name": "蓝托帕石",
+      "nameEn": "Blue Topaz",
+      "description": "Blue Topaz 的 Morz 适配版：托帕蓝、蓝色标题阶梯、着色引言与圆角代码/表格卡片，明暗成对。",
+      "author": "Morz",
+      "repo": "cumany/morz-bluetopaz",
+      "version": "1.0.2",
+      "tag": "v1.0.2",
+      "minAppVersion": "0.2.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.jpg",
+      "changelog": "1.0.2：文件树层级引导线跟随彩色文件夹配色；带 01./02./03. 排序前缀的文件夹会错开颜色（需较新版 Morz 支持）。",
+      "stars": 0,
+      "pushedAt": "2026-11-29",
+      "sha256": {
+        "theme": "52b795c9ff8180bc853635107b26d949ca3d0a4ee9e9984d20a8442d7ab49889",
+        "manifest": "6bf31b094b22d9cfc2620c2a677aa469e19f1ce5fa962c3873090f608aff55eb"
+      }
+    }
+  ]
+}
