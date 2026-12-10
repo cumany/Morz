@@ -178,6 +178,39 @@
         "manifest": "f7b9fbea50c0ded6e53301aaf3859bad1689375899a4cc5243946259de259d87",
         "main": "e346f46ce14343a676e37f18856ff301082edc560de07ca9fd88012132c4259e"
       }
+    },
+    {
+      "id": "morz.title-filename",
+      "name": "Title and filename",
+      "nameI18n": {
+        "zh": "主标题与文件名"
+      },
+      "category": "editing",
+      "description": "One title per document: the first H1 when it exists, otherwise the file name; editing the H1 renames the file.",
+      "descriptionI18n": {
+        "zh": "一个文档只显示一个主标题：有一级标题就用它并隐去文件名标题，没有才用文件名；改一级标题同步重命名文件。"
+      },
+      "author": "虑得先生",
+      "repo": "6dooo/morz-title-filename",
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "minAppVersion": "0.3.15",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "editor:direct",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "首个版本：有一级标题时以它为主标题并隐去宿主自带的文件名标题，避免两个标题并存；没有一级标题时沿用文件名；修改一级标题自动重命名文件并同步更新全库引用。",
+      "homepage": "https://github.com/6dooo/morz-title-filename",
+      "stars": 0,
+      "pushedAt": "2026-12-10",
+      "sha256": {
+        "manifest": "7aa9c3fdd0a7b45ae4ad5a18447ca148895386911a9e5fcd262639f4c911c588",
+        "main": "0f1231fa6bd52478295d868a01f4dd5af427443501fa6ce20eb8b88cd290d76a"
+      }
     }
   ],
   "themes": [
