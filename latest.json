@@ -1,33 +1,29 @@
 {
-  "version": "0.3.17",
-  "notes": "0.3.17 把局域网共享带进内测：桌面 Morz 当主机，同一 Wi-Fi 下手机、平板扫码就能访问同一个库；同时修了一大批代码块与 Callout 选区、属性卡交互，补上当前行高亮、插入日期/时间与绿色版专属更新。本版 Windows / Linux / Android / macOS 同步发布。\r\n\r\n**局域网共享（内测）**\r\n\r\n- 桌面 Morz 作为主机共享当前文件夹，手机 / 平板在同一 Wi-Fi 下扫码连接\r\n- 默认只读，可逐设备授权编辑；新设备配对需要主机确认\r\n- 文件级编辑租约：多台设备同时改同一篇会互斥，避免互相覆盖\r\n- 远程模式不建立全库索引，文件树按需展开；可打开本机文件夹作为对比入口\r\n- 传输为明文 HTTP，界面会提示仅在可信 Wi-Fi 使用；入口在 设置 › 隐私与密钥\r\n- 仅内测桌面版提供；免费构建不包含该功能\r\n\r\n**编辑与选区**\r\n\r\n- 无选区按 Ctrl/Cmd+C 直接复制光标所在行；有选区仍正常复制，另提供「复制当前行」命令与 Ctrl+Alt+L\r\n- 代码块选区大修：行首拖选、DOM 命中、头部/底部条与文末空白都能正确选中，Callout 内代码块同样修复\r\n- Callout、嵌入文档里的行内/块公式错位修复\r\n- 当前行高亮（F10）：给光标行加淡背景，默认关，可在 设置 › 编辑器 › 高级 打开\r\n- 新增「插入当前日期」「插入当前时间」命令，格式可配置（YYYY-MM-DD、HH:mm:ss 等），可在快捷键里绑定\r\n- 双链内层括号、行内标记选择、标题 # 标记与中文输入法、万能五笔一次 `-` 变 `--` 等修复\r\n- 搜索结果支持中键新标签打开；搜索状态按工作区隔离\r\n- 反馈窗口可拖动，长内容不再挡住编辑器\r\n\r\n**属性卡与兼容**\r\n\r\n- 属性卡按桌面习惯重做键盘操作：Tab 从名称进入值、空属性离开即删、建议弹层不再抢 Tab、保存后卡片不重建\r\n- 兼容 frontmatter 的 `cssclasses`，按篇给视图加 class；HTML / PDF / 长图导出会带上\r\n- 本地 HTML 可用系统默认程序打开，并可选择是否由 Morz 接管\r\n- 外观缩放滑块拖到最大值后回落的修复\r\n\r\n**手机**\r\n\r\n- 配件栏 v2：表格、代码、图片、Callout、列表都有上下文动作，并补插入/样式面板\r\n- 手机工具栏与属性卡的一批触控修正\r\n\r\n**数据看板（内测）**\r\n\r\n- 新增数字首页卡片：时钟、任务看板、项目时间线、习惯打卡、倒数日、那年今日，共 29 类卡片\r\n- 两套官方模板：数字首页、习惯与回顾，可在命令面板直接新建\r\n\r\n**大库与稳定性**\r\n\r\n- 索引写入改为持久化队列，减少并发写冲突与索引丢失\r\n- 大库文件树加载失败、刷新与恢复更稳\r\n- 拖入外部 Markdown 时，旁边的 Attachments 图片按新文档目录解析，首帧不再裂图\r\n\r\n**插件与更新**\r\n\r\n- 插件介绍按界面语言读取 README：中文优先 README.zh.md / README_zh.md 等，缺失回退 README.md\r\n- 市场名称与描述使用 manifest 的中英译文，社区索引已带上译文\r\n- 绿色版专属更新：下载 zip、校验 sha256、提示退出后替换 morz.exe；配置、插件与授权在 AppData，不会丢\r\n- 后台反馈面板显示用户提交时的版本号\r\n\r\n**平台**\r\n\r\n- Windows、Linux、Android、macOS 同步发布；Android versionCode 3034\n\n**macOS 修复**\n- 从访达双击 .md（或通过 morz:// 冷启动）不再卡在启动 logo。\n- macOS 安装包改用发布证书签名，安装后文件夹授权不再随版本失效。",
-  "pub_date": "2026-12-13T08:29:49Z",
+  "version": "0.3.18",
+  "notes": "0.3.18 把数据视图升级成真正的「数据库」：一键新建，内置表格 / 看板 / 日历多视图；文件夹卡片支持 Markdown 内容预览与缩略图；粘贴、附件与 PDF 预览一起补齐，并修复 macOS 从访达打开 .md 卡在启动 logo。\r\n\r\n**数据视图与数据库（内测）**\r\n\r\n- 新建数据库：空白页、文件菜单、文件树/文件夹右键、移动端新建与命令面板均可一键创建数据库笔记\r\n- 多视图模板：预置「表格 / 看板 / 日历」三个命名视图，共用同一个来源；看板自动带分组字段、日历自动带日期字段\r\n- 顶部常驻视图切换条（含 `+`），命名视图右键可更改布局\r\n- 空白数据库不再显示「没有匹配」，改为字段与视图引导；视图笔记不再把自己算作一行\r\n- 看板「显示更多」的展开量在拖拽换列后保持（#210）；大库看板卡按排序取前 N 张\r\n- 内测导览的 AI 助手、数据视图、任务面板入口接到真实命令；新增「打开数据视图（全页）」命令\r\n- 在线数据视图演示改为内容冲刺场景：状态胶囊、进度条、星级评分、标签、负责人，表格 / 看板 / 日历 / 卡片共用同一份数据\r\n\r\n**文件夹与文件卡片**\r\n\r\n- 文件夹卡片新增「显示选项」浮层：版式、大小、排序、图片填充、显示信息与预设\r\n- 卡片正文按 Markdown 渲染（标题、列表、代码、粗体），图片缩略图在 Worker 生成并按显示宽度缓存\r\n- 文件夹拖拽改为长按进入拖放模式，避免触控板误触\r\n\r\n**编辑与链接**\r\n\r\n- 列表缩进跟随 2/4 空格设置（源码与视觉同步）；`- ---` 按 CommonMark 渲染为列表项 + 分隔线\r\n- 分隔线点击（圆点 / 缝隙 / 横线）直接露出源码；修复整行替换破坏列表\r\n- Ctrl/Cmd+K 始终插入 Markdown 外链并保持占位地址可见；新增内部链接命令 Ctrl+Alt+I（可改键）\r\n- 新增「向下复制当前行」命令（Shift+Alt+↓）\r\n- 连续添加空值属性不再丢失\r\n- 连续代码块之间的临时空行：方向键可停靠，输入或回车后保留，不输入自动收回\r\n- Callout 新增整块源码按钮与正文右键 Callout 子菜单；源码态可编辑标题\r\n- 实验 WYSIWYG 下的标题前缀改用可编辑标记，修复输入法首字丢失（#216）\r\n- 列表左方向键（#231）、热键解绑后静态键位让出、启动与标签切换后的编辑器焦点修复\r\n- 阅读模式 Ctrl+F 英文输入不再被拦截\r\n- AI 对话、批量替换与全文整理前自动保存历史里程碑；历史面板窄屏按钮改为 2×2\r\n\r\n**粘贴与附件**\r\n\r\n- 桌面壳直接读取系统剪贴板 text/markdown；粘贴优先 Markdown 源码，识别纯样式 HTML 与外部编辑器标记后回退源码\r\n- HTML 表格单元格压成单行，粘贴表格不再散架\r\n- 外部单文件粘贴硬盘图片写入文档旁附件目录并保留原文件名（#256）\r\n- 音视频附件进入文件树并支持内置播放器，不支持的容器降级为系统打开或下载\r\n- 「下载文档中的图片附件」支持内嵌 data:image；附件目录支持 `${filename}` 等模板变量\r\n- 未保存文档粘贴附件先引导保存；外部单文件临时工作区用完即销毁\r\n\r\n**PDF 与外观**\r\n\r\n- PDF 预览改用 pdf.js，保留文本层选中复制与查找；深色主题框架随主题，新增「反色 / 原色」按钮\r\n- PDF 书签：工具栏「书签」按钮展开侧栏，支持嵌套折叠、点击跳页与当前项高亮；窄屏改为抽屉\r\n- 主题市场安装主题时一并下载 CSS 引用的本地资源（壁纸等）\r\n- 设置页窄屏适配\r\n\r\n**手机与 Android**\r\n\r\n- Android 新增「AI 速问」桌面组件与问 AI 浮层，快捷设置磁贴可直接带问题进 Morz\r\n- Android 应用内 PKMer 授权：登录在应用内 WebView 完成，不再外跳浏览器；回调经原生桥回到 Morz\r\n- 手机 AI 全屏页、引用返回与源码预览；配件栏常驻撤销/重做与动态高频槽；抽屉底部新增「设置」与「登录 / 账号」\r\n\r\n**修复与平台**\r\n\r\n- macOS：修复从访达双击 .md 冷启动卡在启动 logo；安装包改用发布证书签名\r\n- 未激活内测版开启内测插件时给出说明与「去激活」入口，不再只是开关弹回\r\n- 平台：Windows / Linux / macOS / Android（versionCode 3036）",
+  "pub_date": "2026-12-14T16:46:38.264Z",
+  "portable": {
+    "version": "0.3.18",
+    "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_portable.zip",
+    "sha256": "0cda519c0fb449b0df567052968c1d12f81805f2cf1bf562856e07a36d75c068",
+    "size": 14137885
+  },
   "platforms": {
     "windows-x86_64": {
-      "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_x64-setup.exe?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWdUT055Y2JYaS83UC9ua3NBVlFvdlh0ZWpoQjV4VmtkeUI1S1lvK05vKzgxNktFR2dyZERnSk55U0QwQTBIQnZiWU1CMVpyUUZsbThWSWpzd3ljWndnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTMxNDE2CWZpbGU6TW9yel8wLjMuMTdfeDY0LXNldHVwLmV4ZQpUR3AyM2xib2J2YVZDdkRpYzBqMHViTzNwcjYxYUhkcUdmT2RhV1NRNHpMRStVK2hnaUJuNlhJMUdqWThadDQ4bCtBNGRPN1c5Kyt0eHVzWndtcDVCUT09Cg=="
+      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_x64-setup.exe?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWtOQzNKekpTYmlPS3I2VEwyWUplaFA1R3pONDdCb2MweDZpSTM0NzlRRk5udVBZVUgzYXBpRndzUHgyWW5UUHY2cUEybTl4YmZqdkZWNXF2RHVsaUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY1MzgyCWZpbGU6TW9yel8wLjMuMThfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4xOAp5MmpaN3VqSUtTVGhXOS9HeTFla3hseG5saEZoWWw0RDF4VmNhUUFNcEJrZGpCV1hOY2Z4THpweGQrczNFV09KREFpaXJwSWsrL3VURk1ZRXZ1OG5Cdz09Cg=="
     },
     "linux-x86_64": {
-      "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_amd64.AppImage?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXBDU0hhR0Z1a2t0MTJKa0hQQ1hmQlM0KzJnZEs0TWNiMEs5QnAzallmZTJyN2lUaTVUQW1DSCtaY2FzMlgxeEUrSForS01hWFN2Q1dKQVFtTDM4Z0FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTMzNDE4CWZpbGU6TW9yel8wLjMuMTdfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMTcKcm1EbUkxVTFYbTh4K0VtZjBvQ25kTTNhd0s5d0FmR2V3T1lXcnFaekp1WjV5elMyOXczeStoN3c0dXlod3R1TlFSMjdUa3VDRUwzRE15emVTdFRPQUE9PQo="
+      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_amd64.AppImage?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXNqYWFuTHBDWW91a2JnRGlNZ2w0d3hFVi9VWWJuMVpzSHZaUG03TU9ta0xPWWZ5VEZCWHBQR1ExME14VWV3SUF1OFljYkFQRnlMQWVHdThMY1JDSGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY3MzA1CWZpbGU6TW9yel8wLjMuMThfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMTgKOEJCdUZXWFhyVjZuejNYN2ZIVmVLMUc2c0dKSy9GbGhsTnhNcjZndDdyZVJWZWkrMDF0U2VmSXNsQk1Bc3JIUldaYWlKcWlUVEpEYjZkWE83MEZXRFE9PQo="
     },
     "darwin-aarch64": {
-      "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_universal.app.tar.gz?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWsrQ0FSNjlBN0xEMFBwc0o1ZERRcGxnb2U3QzRHZmdWQVpHR3VwbHpHU25zTU1hOEtLS2pJQTNhYkhIejNqR2R2Wk8xb3VWYUtZZzErSS9ONnQra0FRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTUwNTYwCWZpbGU6TW9yel8wLjMuMTdfdW5pdmVyc2FsLmFwcC50YXIuZ3oKZUZjWklPb0xsRGdZWkhnbUh6enY0T09lN0FDU0xwZlhTRnh1ZWRWdGcwK0hFWE1ZR3RkOEE3ZG1QN3FFYy9nc3Ayblkvd3l4VVREVzMyVUZUKzVXQ1E9PQo="
+      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_universal.app.tar.gz?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXZYRituenJ3dDNEcDJISkdQeHYvWCttTE9ZeEtLaFV1czdlVlhNWFFRTzgwNmlFWG5jS2MvUTU1ZDRIemNSalVKbEZaVmc2MU03ZlF4YXYwMFMxL1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY2Njk3CWZpbGU6TW9yel8wLjMuMThfdW5pdmVyc2FsLmFwcC50YXIuZ3oKblpLSGFwVWdLQ3JtYmNSK0ZUbWhnT21QSmRzbXdoUDRvZlRYa2xGVi9ybG5vZUJ1Yys3Nm9FKytkaEVpSFJuU2FlbVAvRU5wRGdNUXBTMFZJeDdQQnc9PQo="
     },
     "darwin-x86_64": {
-      "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_universal.app.tar.gz?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWsrQ0FSNjlBN0xEMFBwc0o1ZERRcGxnb2U3QzRHZmdWQVpHR3VwbHpHU25zTU1hOEtLS2pJQTNhYkhIejNqR2R2Wk8xb3VWYUtZZzErSS9ONnQra0FRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTUwNTYwCWZpbGU6TW9yel8wLjMuMTdfdW5pdmVyc2FsLmFwcC50YXIuZ3oKZUZjWklPb0xsRGdZWkhnbUh6enY0T09lN0FDU0xwZlhTRnh1ZWRWdGcwK0hFWE1ZR3RkOEE3ZG1QN3FFYy9nc3Ayblkvd3l4VVREVzMyVUZUKzVXQ1E9PQo="
+      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_universal.app.tar.gz?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXZYRituenJ3dDNEcDJISkdQeHYvWCttTE9ZeEtLaFV1czdlVlhNWFFRTzgwNmlFWG5jS2MvUTU1ZDRIemNSalVKbEZaVmc2MU03ZlF4YXYwMFMxL1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY2Njk3CWZpbGU6TW9yel8wLjMuMThfdW5pdmVyc2FsLmFwcC50YXIuZ3oKblpLSGFwVWdLQ3JtYmNSK0ZUbWhnT21QSmRzbXdoUDRvZlRYa2xGVi9ybG5vZUJ1Yys3Nm9FKytkaEVpSFJuU2FlbVAvRU5wRGdNUXBTMFZJeDdQQnc9PQo="
     }
-  },
-  "android": {
-    "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_android.apk?via=updater",
-    "sha256": "f5c24470e19e178f6e2811910c83d88ec0d1f4c58952b774857c0b0b9ea2cdee"
-  },
-  "portable": {
-    "version": "0.3.17",
-    "url": "https://count.morz.app/v0.3.17/Morz_0.3.17_portable.zip?via=updater",
-    "sha256": "811788d6d7858f64cc76365c0d12e51b69e738e9dfe6b795fbde1df3d72a0124",
-    "size": 14111705
   }
 }
