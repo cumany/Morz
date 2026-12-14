@@ -25,5 +25,9 @@
       "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_universal.app.tar.gz?via=updater",
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXZYRituenJ3dDNEcDJISkdQeHYvWCttTE9ZeEtLaFV1czdlVlhNWFFRTzgwNmlFWG5jS2MvUTU1ZDRIemNSalVKbEZaVmc2MU03ZlF4YXYwMFMxL1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY2Njk3CWZpbGU6TW9yel8wLjMuMThfdW5pdmVyc2FsLmFwcC50YXIuZ3oKblpLSGFwVWdLQ3JtYmNSK0ZUbWhnT21QSmRzbXdoUDRvZlRYa2xGVi9ybG5vZUJ1Yys3Nm9FKytkaEVpSFJuU2FlbVAvRU5wRGdNUXBTMFZJeDdQQnc9PQo="
     }
+  },
+  "android": {
+    "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_android.apk?via=updater",
+    "sha256": "84cbe7ab999207c17e60591a1d9da8a8bc5fae1b59487acf896dfeac65ba98dc"
   }
 }
