@@ -14,37 +14,9 @@ The official scanner lists your repository in the community index within a day, 
 install-time checksums (sha256) are generated automatically. The full spec — manifest
 fields, review rules, permission vocabulary — is in **[docs/PUBLISHING.md](docs/PUBLISHING.md)**.
 
-## Adding an entry to the official (featured) index
+## Official (featured) index
 
-Exceptional plugins may be hand-picked into the official registry:
-
-1. Fork this repository.
-2. Add one entry to `registry/index.json` (`plugins` or `themes` array); `trust` must be
-   `community` in PRs — `official`/`verified` are set by maintainers after code review.
-3. Run `node registry/validate.mjs` locally (no dependencies).
-4. Open a PR. CI runs the same validator; a maintainer reviews the code before merge.
-
-Rules:
-
-- `id` must be unique across plugins and themes; `repo` must be `owner/repo`.
-- `version` must be semver. Include a `tag` (recommended) or `commit` so installs are pinned.
-- Keep the JSON sorted by `id` to reduce merge conflicts.
-- Do not add binaries or source trees; the registry points at your GitHub repository.
-
-Example:
-
-```json
-{
-  "id": "my-plugin",
-  "name": "My plugin",
-  "description": "What it does in one sentence.",
-  "author": "your-name",
-  "repo": "your-name/my-plugin",
-  "version": "1.0.0",
-  "tag": "v1.0.0",
-  "trust": "community"
-}
-```
+Normal plugins and themes never need a PR: self-publishing via the topic + `manifest.json` + release tag is the intended path and is enough to appear in the market. Occasionally, maintainers hand-pick an exceptional plugin/theme into the bundled official index (`registry/index.json`); that is maintainer-driven and is not a submission channel for authors.
 
 ## Licensing of contributions
 

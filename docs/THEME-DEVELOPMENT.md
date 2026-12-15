@@ -150,6 +150,7 @@ manifest 可选字段：`id` / `name` / `nameEn` / `version` / `author` / `descr
 | `--meta-content-color` / `--meta-block-bg` | YAML 属性区 |
 | `--footnote-color` | 脚注 |
 | `--task-done-color` / `--caret-color` | 已勾任务 / 光标 |
+| `--caret-width` / `--caret-blink` / `--caret-glow` | 光标粗细 / 闪烁周期 / 可选光晕（默认 none；光晕会增加闪烁重绘成本）；`--caret-blink` 由宿主读取后重配 CodeMirror，不要用 `animation-duration` 覆盖光标层。主题设置里加 `morz-caret-off` class-toggle 可让用户关闭这套美化 |
 | `--tag-color` | 正文 `#标签` 药丸 |
 | `--image-radius` / `--gallery-columns` / `--gallery-gap` | 图片圆角 / 画廊 |
 | `--print-bg` | 打印背景 |
@@ -270,12 +271,13 @@ class 型写 body class、变量型写 body 内联 CSS 变量，主题 CSS 里�
 
 ## 9. 发布到市场
 
-主题市场与插件市场共用本仓库的 `registry/index.json`（`themes` 数组）。发布流程：
+主题和插件一样由作者自己发布，市场通过 topic 自动发现，**不需要向官方仓库提 PR**：
 
-1. 把主题（`theme.css` + `manifest.json` + 预览图）推到一个公开 GitHub 仓库，打 release tag。
-2. 提 PR，在 `registry/index.json` 的 `themes` 数组加一条。
-3. PR 会经过 `registry/validate.mjs` 按 `registry/schema.json` 校验（字段、URL、sha256 格式）。
-4. 合并后客户端自动从索引发现主题；更新时对比 `version`，下载到固定文件夹名覆盖安装。
+1. 把主题（`theme.css` + `manifest.json` + 预览图）推到一个公开 GitHub 仓库，打与 `manifest.version` 一致的 release tag。
+2. 给仓库加 topic `morz-theme`。
+3. `cumany/morz-registry` 的扫描器每天自动发现并校验（manifest 字段、入口文件、预览路径等），通过后写入社区索引；客户端默认市场直接读取，更新时对比 `version` 并下载到固定文件夹名覆盖安装。
+
+官方内置 / 精选索引（`cumany/Morz` 的 `registry/index.json` 的 `themes` 数组）由 Morz 团队按需手工维护，普通作者无需 PR。完整步骤（manifest 字段、sha256、更新、常见问题）见 [插件 / 主题发布教程](https://morz.app/docs/publishing)。
 
 索引条目字段：
 
@@ -288,8 +290,8 @@ class 型写 body class、变量型写 body 内联 CSS 变量，主题 CSS 里�
 | `preview` | | 预览图，**512×288（16:9）**，仓库相对路径或 HTTPS；不要只给三个色值 |
 | `modes` | | `["light", "dark"]` |
 | `sha256` | | `{ "theme": "…", "manifest": "…" }`，校验下载完整性 |
-| `minAppVersion` | | 最低应用版本 |
-| `trust` | | PR 里必须是 `community`；`official` / `verified` 由维护者设置 |
+| `minAppVersion` | | 最低应用核心版本（0.3.x）；不要写免费线展示的 0.1.x |
+| `trust` | | 由索引来源决定：社区索引为 `community`，`official` / `verified` 由维护者在官方精选设置 |
 
 ## 10. 验收清单
 

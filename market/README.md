@@ -40,7 +40,7 @@ Morz 内置「数据看板」的官方市场索引。应用只读取**官方维�
 ```
 
 - `id` 一旦发布不要复用；更新同一作品时递增 `version`。
-- `version` 用 `x.y.z`；`minApp` 是能正常加载该包的最低 Morz 核心版本。
+- `version` 用 `x.y.z`；`minApp` 是能正常加载该包的最低 Morz **核心**版本（0.3.x），不是免费线展示的 0.1.x。
 - `official` 只由维护者标记；社区条目默认 false。
 - `url` 支持相对索引的路径、`https://…`，模板也支持 `builtin:<template-id>`（随应用内置）。
 - 非 `builtin:` 的包**必须**提供 `sha256`，应用下载后会校验。

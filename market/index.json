@@ -1,6 +1,6 @@
 {
   "schema": "morz.dashboard-market/1",
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-12",
   "items": [
     {
       "id": "official/template/bento",
@@ -16,9 +16,9 @@
       "id": "official/template/hearth",
       "type": "template",
       "name": "沉浸壁纸主页",
-      "description": "全宽壁纸、磨砂日历与图标启动台。",
-      "version": "1.0.0",
-      "minApp": "0.3.0",
+      "description": "全宽壁纸主视觉、玻璃日历与图标启动台。",
+      "version": "1.1.0",
+      "minApp": "0.3.17",
       "url": "builtin:hearth",
       "official": true
     },
@@ -50,6 +50,26 @@
       "version": "1.0.0",
       "minApp": "0.3.0",
       "url": "builtin:project",
+      "official": true
+    },
+    {
+      "id": "official/template/desk",
+      "type": "template",
+      "name": "数字首页",
+      "description": "时钟与日历靠边，任务看板、项目时间线、习惯打卡同屏。",
+      "version": "1.0.0",
+      "minApp": "0.3.17",
+      "url": "builtin:desk",
+      "official": true
+    },
+    {
+      "id": "official/template/living",
+      "type": "template",
+      "name": "习惯与回顾",
+      "description": "习惯打卡、今日日记、倒数日与那年今日。",
+      "version": "1.0.0",
+      "minApp": "0.3.17",
+      "url": "builtin:living",
       "official": true
     },
     {

@@ -5,6 +5,8 @@
 > - API 全表：https://morz.app/docs/plugin-sdk
 > - 主题开发：https://morz.app/docs/theme-development
 - 插件 / 主题发布：https://morz.app/docs/publishing
+  （作者在自己的 GitHub 仓库发布：根目录 `manifest.json` + 入口文件 + Release tag + topic
+  `morz-plugin` / `morz-theme`，扫描器自动收录；**不需要向官方仓库提 PR**）
 
 ## 0. 一句话
 
@@ -19,9 +21,18 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 
 ## 2. 硬约束（违反即失败）
 
+- **用户可见文案至少中英双语**：manifest 的 `nameI18n.zh` / `descriptionI18n.zh` 必须有，
+  `main.js` 里的命令名、面板标题、设置项、按钮、通知用
+  `ctx.i18n.t(key, { en: "English", zh: "中文" })`。只写英文会让中文用户看不懂，
+  只写中文会让英文用户看到中文；缺中文视为未完成。
+- README 要分语言就放 `README.zh.md`（或 `README_zh.md` / `README.zh-CN.md` 等）；
+  中文界面优先读中文文件，缺失回退 `README.md`，不会自动翻译。
 - 只能使用 `ctx`；禁止 `window.app`、编辑器实例、私有 state、内部类名。
 - 禁止 `.view-content`、`.cm-editor` / `.cm-content` 的全局 DOM 补丁。
 - 禁止 Node / Electron（`fs`、`path`、`child_process`、`electron.remote`）。
+- 禁止插件自带或下载可执行二进制；外部程序只能用宿主目录里的 `ctx.tools`（0.3.15 起可用），
+  并在 manifest 的 `tools` 里声明 id。契约见
+  [PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)。
 - 禁止全屏/覆盖性 DOM；禁止同步阻塞超过一帧（>16ms）。
 - 所有注册由宿主自动回收；插件自建 DOM、外部监听、定时器用
   `ctx.lifecycle.add` / `ctx.onDispose` 清理。
@@ -34,15 +45,29 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 ```json
 {
   "id": "my-plugin",
-  "name": "我的插件",
+  "name": "My plugin",
+  "nameI18n": { "zh": "我的插件" },
   "version": "1.0.0",
-  "description": "一句话说明",
-  "author": "作者",
+  "description": "One line about what it does",
+  "descriptionI18n": { "zh": "一句话说明" },
+  "category": "editing",
+  "author": "Author",
   "sdk": 1,
+  "minAppVersion": "0.3.15",
   "permissions": ["vault:read", "workspace"],
   "network": ["https://api.example.com/*"]
 }
 ```
+
+`minAppVersion` 写核心版本（0.3.x），不要写免费线展示的 0.1.x；取实际测试通过的最低 `0.3.x`。
+
+`name` / `description` 写英文规范名，`nameI18n` / `descriptionI18n` 至少提供 `zh`；
+宿主用 `manifestName()` 按界面语言显示，插件不要自己判断语言或写死中文。
+
+`category` 是单值功能分类，只能取：
+`editing` · `navigation` · `data` · `files` · `visualization` · `ai` · `appearance` ·
+`integration` · `fun` · `other`。一个插件只选一个主用途；不要写 `builtin`、`sidebar`、
+`all`，也不要改成多选数组。
 
 权限按最小集取：
 
@@ -54,13 +79,21 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 ```js
 module.exports = {
   async activate(ctx) {
-    // 注册命令 / 面板 / 设置 / 事件
+    // 所有用户可见文案都走 ctx.i18n，en + zh 成对提供
+    ctx.ui.command({
+      id: "insert-date",
+      name: ctx.i18n.t("command.insertDate", { en: "Insert date", zh: "插入日期" }),
+      run: () => ctx.active.insert(new Date().toISOString().slice(0, 10)),
+    });
   },
   deactivate() {
     // 只清理插件自己创建、ctx 不管的资源
   },
 };
 ```
+
+回退顺序：精确语言 → 基础语言（`zh-Hant` → `zh`）→ `en` → key。缺少当前语言时自动
+回退英文，但**不允许因此省掉中文**：中文是默认体验，缺 `zh` 的插件按未完成处理。
 
 ## 4. `ctx` 速查
 
@@ -73,20 +106,23 @@ module.exports = {
 | 命令 / Ribbon / 状态栏 | `ctx.ui.command/ribbon/statusBar` |
 | 右栏面板 / 浮动卡 | `ctx.ui.panel/floating` |
 | 通知 / 剪贴板 | `ctx.ui.notice/copy` |
+| 阅读 / 专注模式 | `ctx.ui.viewMode/setViewMode/onViewModeChange` |
 | 右键菜单 / 文件树菜单 | `ctx.ui.menu/fileTreeMenu` |
 | 设置表单 | `ctx.settings.defineSchema/get/set/onChange` |
-| 运行状态 / 缓存 | `ctx.storage` |
+| 运行状态 / 缓存 | `ctx.storage`（默认只本机；跨设备进度用 `ctx.storage.scope("progress", { sync: true })`） |
 | 代码块渲染 | `ctx.markdown.codeBlock` |
 | 只读高亮 | `ctx.editor.highlight` |
 | 装饰 / keymap / CM6 扩展 | `ctx.editor.registerExtension`（`editor:direct`） |
 | 复用内置格式命令 | `ctx.editor.runCommand` |
 | 主区域自定义视图 | `ctx.views.register` |
 | 打开文档 | `ctx.openFile` |
-| 网络请求 | `ctx.http.request/json`（REST/JSON 文本） |
+| 网络请求 | `ctx.http.request/json`（REST/JSON 文本；`responseType:"bytes"` 可下载二进制资产） |
+| 图表工具栏 | `ctx.markdown.diagramControls(host)`（复用 mermaid 的缩放/全屏，别自造） |
 | 每日笔记 | `ctx.daily` |
 | 图床上传器 | `ctx.images.registerUploader` |
 | 定时器 / 防抖 / 节流 | `ctx.timers` |
 | 主题变量 / 暗色判断 | `ctx.theme` |
+| 插件界面多语言 | `ctx.i18n.t(key, { en, zh })` / `ctx.i18n.language()`（自带译文，宿主只做回退） |
 
 ## 5. Obsidian → Morz 映射
 
@@ -107,7 +143,7 @@ module.exports = {
 | `registerMarkdownCodeBlockProcessor` | `ctx.markdown.codeBlock` | 导出管线也会调用 |
 | `registerEditorExtension`（CM6） | `ctx.editor.registerExtension` | 运行期异常自己 catch |
 | `Editor` 文本操作 | `ctx.active` | 不改 DOM 选区 |
-| `requestUrl` | `ctx.http` | 仅 REST/JSON 文本；Web 受 CORS |
+| `requestUrl` | `ctx.http` | REST/JSON 文本 + 二进制下载（sha256 校验后实例化）；Web 受 CORS |
 | `moment` | 自带日期库 / 原生 `Date` | SDK 没有 `require` |
 | `Platform` / `isDesktopOnly` | 无对应 | 不要保留平台分支 |
 | `registerCodeMirror`（CM5） | 不支持 | 用 CM6 重写或放弃 |
@@ -139,6 +175,7 @@ module.exports = {
 ## 8. 验收清单
 
 - [ ] 命令能搜到并执行；Ribbon/状态栏入口正常，卸载后消失；
+- [ ] 所有用户可见文案有 en + zh（manifest 的 `*I18n` 与 `ctx.i18n.t`），中文界面无英文、英文界面无中文；
 - [ ] 面板/视图能开、刷新、关闭，不遮挡编辑器；
 - [ ] 设置能保存、重载恢复；密钥不落明文；
 - [ ] 文件读写、元数据、代码块渲染符合预期；
@@ -153,5 +190,7 @@ module.exports = {
 - API 全表：https://morz.app/docs/plugin-sdk
 - 主题开发：https://morz.app/docs/theme-development
 - 插件 / 主题发布：https://morz.app/docs/publishing
+  （作者在自己的 GitHub 仓库发布：根目录 `manifest.json` + 入口文件 + Release tag + topic
+  `morz-plugin` / `morz-theme`，扫描器自动收录；**不需要向官方仓库提 PR**）
 - 公开插件示例：https://github.com/cumany/morz-reading-progress
 - 图床插件示例：https://github.com/cumany/morz-image-host

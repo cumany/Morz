@@ -1,5 +1,9 @@
 // Zero-dependency registry validator. Run: node registry/validate.mjs
+// 加 --remote 会联网核对每个条目：tag/commit 是否存在、manifest/main（主题为 theme）
+// 能否读取、manifest 版本是否与索引一致、sha256 是否匹配。索引指到未发布的版本时
+// 用户会看到「有更新」但下载 404，所以发布索引前必须跑 --remote。
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -82,4 +86,100 @@ if (errors.length) {
   for (const error of errors) console.error(` - ${error}`);
   process.exit(1);
 }
+
+const sha256 = text => createHash("sha256").update(text).digest("hex");
+
+async function fetchText(url, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal, redirect: "follow" });
+    return response.ok
+      ? { ok: true, text: await response.text() }
+      : { ok: false, status: response.status };
+  } catch (error) {
+    return { ok: false, status: 0, error: String(error?.message || error) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 先 raw.githubusercontent，再 jsDelivr；两者都 404 说明 ref/文件确实不存在。 */
+async function fetchRepoFile(repo, ref, path) {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  const sources = [
+    `https://raw.githubusercontent.com/${repo}/${ref}/${encoded}`,
+    `https://cdn.jsdelivr.net/gh/${repo}@${ref}/${encoded}`,
+  ];
+  let last = { ok: false, status: 0 };
+  for (const url of sources) {
+    last = await fetchText(url);
+    if (last.ok) return last;
+  }
+  return last;
+}
+
+async function verifyRemoteEntry(kind, entry) {
+  const problems = [];
+  const at = `${kind}:${entry.id}`;
+  const ref = entry.commit || entry.tag;
+  const hashes = entry.sha256 ?? {};
+  const manifestResult = await fetchRepoFile(entry.repo, ref, "manifest.json");
+  if (!manifestResult.ok) {
+    problems.push(`${at} manifest.json 不可读取（${entry.repo}@${ref}，HTTP ${manifestResult.status || manifestResult.error}）——tag 可能还没发布`);
+    return problems;
+  }
+  if (hashes.manifest && sha256(manifestResult.text) !== hashes.manifest) problems.push(`${at} manifest.json sha256 不匹配`);
+  let manifest;
+  try {
+    manifest = JSON.parse(manifestResult.text);
+  } catch {
+    problems.push(`${at} manifest.json 不是合法 JSON`);
+    return problems;
+  }
+  if (String(manifest.version ?? "") !== String(entry.version)) {
+    problems.push(`${at} manifest 版本 ${manifest.version ?? "(缺失)"} ≠ 索引 ${entry.version}`);
+  }
+  if (manifest.id && manifest.id !== entry.id) problems.push(`${at} manifest id ${manifest.id} ≠ 索引 ${entry.id}`);
+  const mainPath = kind === "plugins"
+    ? (manifest.main || "main.js")
+    : (entry.theme || manifest.theme || "theme.css");
+  const mainHashKey = kind === "plugins" ? "main" : "theme";
+  const mainResult = await fetchRepoFile(entry.repo, ref, mainPath);
+  if (!mainResult.ok) {
+    problems.push(`${at} ${mainPath} 不可读取（HTTP ${mainResult.status || mainResult.error}）`);
+  } else {
+    const expected = hashes[mainHashKey] ?? hashes[mainPath];
+    if (expected && sha256(mainResult.text) !== expected) problems.push(`${at} ${mainPath} sha256 不匹配`);
+  }
+  // 其余显式哈希（styles 等）：索引写了就必须能下载且一致。
+  for (const [key, expected] of Object.entries(hashes)) {
+    if (key === "manifest" || key === mainHashKey || key === mainPath) continue;
+    const path = key === "styles" ? "styles.css" : key;
+    const result = await fetchRepoFile(entry.repo, ref, path);
+    if (!result.ok) problems.push(`${at} ${path} 不可读取（HTTP ${result.status || result.error}）`);
+    else if (sha256(result.text) !== expected) problems.push(`${at} ${path} sha256 不匹配`);
+  }
+  return problems;
+}
+
+if (process.argv.includes("--remote")) {
+  const entries = [
+    ...(Array.isArray(data.plugins) ? data.plugins : []).map(entry => ["plugins", entry]),
+    ...(Array.isArray(data.themes) ? data.themes : []).map(entry => ["themes", entry]),
+  ];
+  const problems = [];
+  for (const [kind, entry] of entries) {
+    const found = await verifyRemoteEntry(kind, entry);
+    if (found.length) problems.push(...found);
+    else console.log(`OK ${kind}:${entry.id} ${entry.version} @ ${entry.commit || entry.tag}`);
+  }
+  if (problems.length) {
+    console.error(`\nremote check failed (${problems.length}):`);
+    for (const problem of problems) console.error(` - ${problem}`);
+    process.exit(1);
+  }
+  console.log(`remote check OK (${entries.length} entries)`);
+}
+
 console.log(`registry/index.json OK (${Array.isArray(data.plugins) ? data.plugins.length : 0} plugins, ${Array.isArray(data.themes) ? data.themes.length : 0} themes)`);
