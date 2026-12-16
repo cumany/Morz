@@ -1,33 +1,33 @@
 {
-  "version": "0.3.18",
-  "notes": "0.3.18 把数据视图升级成真正的「数据库」：一键新建，内置表格 / 看板 / 日历多视图；文件夹卡片支持 Markdown 内容预览与缩略图；粘贴、附件与 PDF 预览一起补齐，并修复 macOS 从访达打开 .md 卡在启动 logo。\r\n\r\n**数据视图与数据库（内测）**\r\n\r\n- 新建数据库：空白页、文件菜单、文件树/文件夹右键、移动端新建与命令面板均可一键创建数据库笔记\r\n- 多视图模板：预置「表格 / 看板 / 日历」三个命名视图，共用同一个来源；看板自动带分组字段、日历自动带日期字段\r\n- 顶部常驻视图切换条（含 `+`），命名视图右键可更改布局\r\n- 空白数据库不再显示「没有匹配」，改为字段与视图引导；视图笔记不再把自己算作一行\r\n- 看板「显示更多」的展开量在拖拽换列后保持（#210）；大库看板卡按排序取前 N 张\r\n- 内测导览的 AI 助手、数据视图、任务面板入口接到真实命令；新增「打开数据视图（全页）」命令\r\n- 在线数据视图演示改为内容冲刺场景：状态胶囊、进度条、星级评分、标签、负责人，表格 / 看板 / 日历 / 卡片共用同一份数据\r\n\r\n**文件夹与文件卡片**\r\n\r\n- 文件夹卡片新增「显示选项」浮层：版式、大小、排序、图片填充、显示信息与预设\r\n- 卡片正文按 Markdown 渲染（标题、列表、代码、粗体），图片缩略图在 Worker 生成并按显示宽度缓存\r\n- 文件夹拖拽改为长按进入拖放模式，避免触控板误触\r\n\r\n**编辑与链接**\r\n\r\n- 列表缩进跟随 2/4 空格设置（源码与视觉同步）；`- ---` 按 CommonMark 渲染为列表项 + 分隔线\r\n- 分隔线点击（圆点 / 缝隙 / 横线）直接露出源码；修复整行替换破坏列表\r\n- Ctrl/Cmd+K 始终插入 Markdown 外链并保持占位地址可见；新增内部链接命令 Ctrl+Alt+I（可改键）\r\n- 新增「向下复制当前行」命令（Shift+Alt+↓）\r\n- 连续添加空值属性不再丢失\r\n- 连续代码块之间的临时空行：方向键可停靠，输入或回车后保留，不输入自动收回\r\n- Callout 新增整块源码按钮与正文右键 Callout 子菜单；源码态可编辑标题\r\n- 实验 WYSIWYG 下的标题前缀改用可编辑标记，修复输入法首字丢失（#216）\r\n- 列表左方向键（#231）、热键解绑后静态键位让出、启动与标签切换后的编辑器焦点修复\r\n- 阅读模式 Ctrl+F 英文输入不再被拦截\r\n- AI 对话、批量替换与全文整理前自动保存历史里程碑；历史面板窄屏按钮改为 2×2\r\n\r\n**粘贴与附件**\r\n\r\n- 桌面壳直接读取系统剪贴板 text/markdown；粘贴优先 Markdown 源码，识别纯样式 HTML 与外部编辑器标记后回退源码\r\n- HTML 表格单元格压成单行，粘贴表格不再散架\r\n- 外部单文件粘贴硬盘图片写入文档旁附件目录并保留原文件名（#256）\r\n- 音视频附件进入文件树并支持内置播放器，不支持的容器降级为系统打开或下载\r\n- 「下载文档中的图片附件」支持内嵌 data:image；附件目录支持 `${filename}` 等模板变量\r\n- 未保存文档粘贴附件先引导保存；外部单文件临时工作区用完即销毁\r\n\r\n**PDF 与外观**\r\n\r\n- PDF 预览改用 pdf.js，保留文本层选中复制与查找；深色主题框架随主题，新增「反色 / 原色」按钮\r\n- PDF 书签：工具栏「书签」按钮展开侧栏，支持嵌套折叠、点击跳页与当前项高亮；窄屏改为抽屉\r\n- 主题市场安装主题时一并下载 CSS 引用的本地资源（壁纸等）\r\n- 设置页窄屏适配\r\n\r\n**手机与 Android**\r\n\r\n- Android 新增「AI 速问」桌面组件与问 AI 浮层，快捷设置磁贴可直接带问题进 Morz\r\n- Android 应用内 PKMer 授权：登录在应用内 WebView 完成，不再外跳浏览器；回调经原生桥回到 Morz\r\n- 手机 AI 全屏页、引用返回与源码预览；配件栏常驻撤销/重做与动态高频槽；抽屉底部新增「设置」与「登录 / 账号」\r\n\r\n**修复与平台**\r\n\r\n- macOS：修复从访达双击 .md 冷启动卡在启动 logo；安装包改用发布证书签名\r\n- 未激活内测版开启内测插件时给出说明与「去激活」入口，不再只是开关弹回\r\n- 平台：Windows / Linux / macOS / Android（versionCode 3036）",
-  "pub_date": "2026-12-14T16:46:38.264Z",
+  "version": "0.3.19",
+  "notes": "0.3.19 带来统一的界面设计语言、首次安装引导和一轮编辑器 / 侧栏 / 任务工作流打磨；新增中文词级编辑、段落间距设置、移动端标签条、冷启动主题缓存，并修复一批链接、代码块、PDF 与 Word 导出问题。\r\n\r\n**界面与首次安装**\r\n\r\n- 设计语言统一：图标尺寸阶梯、标题栏 / 状态栏 / 工具栏统一 41px 基准、密集控件与触屏点击区域（粗指针最小 44px）、标签关闭按钮改为 SVG、菜单悬停对比度修正\r\n- 首次安装引导：分步示意界面结构、大纲、正文宽度与本地存储说明，可与引导分层交互；随时从帮助「?」重新打开，末尾可直接反馈\r\n- 冷启动主题缓存：启动时不再先闪默认主题\r\n- 外观主题颜色新增「界面文字」（`--control-text-color`）\r\n\r\n**编辑与阅读**\r\n\r\n- 段落间距设置：实时编辑、导出与打印同步\r\n- 中文词级编辑：共享词边界，Ctrl+方向键按词移动 / 删除，并开放中文分词插件扩展点\r\n- 列表内的图片嵌入对齐：圆点与图片底边对齐；列表图片不再破坏列表结构\r\n- 链接体验：悬停显示轻量路径气泡并可直接点按编辑路径；链接光标在正文末尾按 → / ← / Delete 不再误删隐藏地址露出 `[`；选区删除部分链接不再残留 `[`\r\n- 行内代码选区高亮修复；代码块内取消同文本选择匹配高亮\r\n- 块手柄默认选中当前块，留白反向光标单击选块；修复 Callout 块手柄露出 `>` 与文末空行浮柄消失\r\n- 代码块主题：终端提示符与亮色头部适配，墨与纸代码块重做；代码块标题居中、折叠圆角、整块单横向滚动条\r\n- 桌面触屏按 Ctrl+B 不再插入 `****`；修复文件历史按钮错位；工作区标题悬停显示绝对路径；文件树头部新建入口改为全部折叠 / 展开切换\r\n- 侧栏：右栏不再拦截 / 自动收起；左右侧栏全部图标支持拖动排序与跨栏迁移\r\n\r\n**任务与看板（内测）**\r\n\r\n- 任务支持四种复选框状态：待办 `[ ]`、进行中 `[/]`、已完成 `[x]`、已取消 `[-]`，并兼容状态词 TODO / DOING / DONE / CANCELED 与 LATER / NOW / WAITING\r\n- 编辑器、任务属性面板、看板与任务面板统一显示四态图标；复选框右键可快捷切换状态\r\n- 任务面板按状态分组，待办 / 进行中默认展开、已完成 / 已取消默认折叠并记住；摘要拆分四类计数\r\n- 已取消任务不参与逾期、提醒与未完成统计；看板可把复选框任务拖入进行中并写回 `[/]`\r\n- 数据视图：看板筛选分类、分组管理、视图切换与卡片点击优化；长字段菜单多列化、新建视图可选布局\r\n- 双栏视图下拉与紧凑标题列表，数据库头部等高；视图标签并入标题栏第一行；视图下拉图标、紧凑日期与列表文件夹分组\r\n\r\n**设置与命令**\r\n\r\n- 设置页目录 / 文件输入统一为主题内模糊组合框；候选排除隐藏目录与回收站；设置搜索支持别名检索并修复输入法输入\r\n- 命令面板补齐缺失命令与搜索别名；长字段菜单多列化、多列筛选菜单去掉横向滚动\r\n- 快速捕获：「失焦后」新增「隐藏（不显示悬浮图标）」选项\r\n- 官方「中文分词」插件已发布：在插件市场安装后，为 Ctrl+B、Ctrl+方向键与双击选词提供更准确的中文分词（内置词典，不增加主包体积）\r\n- 插件 README 本地化优先级与弹窗链接修复；文档同步更新\r\n\r\n**AI 与手机（内测）**\r\n\r\n- AI 对话右侧新增用户消息刻度指示器，刻度条与大纲刻度条对齐\r\n- AI 助手图标统一（标题栏与右栏标签共用 M+星芒）\r\n- 修复 #277：AI 检索范围与属性类型声明跟随文档所属工作区\r\n- 手机：数字标签入口与标签预览卡片；列表右滑打开侧栏；列表栏新增「文件树」外观切换；引导精简与新建行为修正\r\n\r\n**文件与导出**\r\n\r\n- 剪贴板粘贴图片使用独立命名规则（默认中性前缀），图片命名模板支持毫秒与重名保护确认\r\n- 修复关闭文档后目录仍被 Morz 占用无法重命名\r\n- 修复 macOS 点 Dock 图标无法还原主窗口\r\n- 文件树右键可隐藏目录（附件目录跨工作区默认生效）；文件夹浏览空文档占位与侧栏双栏一致\r\n- PDF 导出修复超长代码块被截断；导出 / 打印新增大文档进度反馈\r\n- Word 导出修复有序列表跨标题连续编号\r\n\r\n**平台**\r\n\r\n- Windows / Linux / macOS / Android（versionCode 3038）",
+  "pub_date": "2026-12-16T16:39:03.250Z",
+  "android": {
+    "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_android.apk?via=updater",
+    "sha256": "6fa493b7ffcfd5ae0ac7e24590a738dc4a65fbf3803f94ebf8d74af316a27fa1"
+  },
   "portable": {
-    "version": "0.3.18",
-    "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_portable.zip",
-    "sha256": "0cda519c0fb449b0df567052968c1d12f81805f2cf1bf562856e07a36d75c068",
-    "size": 14137885
+    "version": "0.3.19",
+    "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_portable.zip",
+    "sha256": "90a9c64c0ae3f644423064fa89aa0bd34ee50f497807ba7a9a27459547b83b7e",
+    "size": 14194233
   },
   "platforms": {
     "windows-x86_64": {
-      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_x64-setup.exe?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWtOQzNKekpTYmlPS3I2VEwyWUplaFA1R3pONDdCb2MweDZpSTM0NzlRRk5udVBZVUgzYXBpRndzUHgyWW5UUHY2cUEybTl4YmZqdkZWNXF2RHVsaUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY1MzgyCWZpbGU6TW9yel8wLjMuMThfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4xOAp5MmpaN3VqSUtTVGhXOS9HeTFla3hseG5saEZoWWw0RDF4VmNhUUFNcEJrZGpCV1hOY2Z4THpweGQrczNFV09KREFpaXJwSWsrL3VURk1ZRXZ1OG5Cdz09Cg=="
+      "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_x64-setup.exe?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXIyV0xpYmttV0FnOVBJZElSYmpmaXk1bkRoSXBlWUx1cVRDQlBJZTQxb0FGWHZHNVhXNmpaK3hWSWRmS05IYUpoazBydlNvMkhkSXV1cUhlazBBOGdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDMzNjUyCWZpbGU6TW9yel8wLjMuMTlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4xOQpaUUJFeHNBK0dLT25XVFVVQVBsa0V6TW0wQ0F4OHJRZVVtWUlPZFZWN2pDc054UXZpZGlmRER3RzB0Ym5wMjd3WnhuVno5bUxoclgzSEJ3MzRKQUJBQT09Cg=="
     },
     "linux-x86_64": {
-      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_amd64.AppImage?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXNqYWFuTHBDWW91a2JnRGlNZ2w0d3hFVi9VWWJuMVpzSHZaUG03TU9ta0xPWWZ5VEZCWHBQR1ExME14VWV3SUF1OFljYkFQRnlMQWVHdThMY1JDSGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY3MzA1CWZpbGU6TW9yel8wLjMuMThfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMTgKOEJCdUZXWFhyVjZuejNYN2ZIVmVLMUc2c0dKSy9GbGhsTnhNcjZndDdyZVJWZWkrMDF0U2VmSXNsQk1Bc3JIUldaYWlKcWlUVEpEYjZkWE83MEZXRFE9PQo="
+      "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_amd64.AppImage?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXU1QXp5a1FGc0dXNzlUenJ6UHZrWXhWMUdaaVp1ZFVoUmFoYnFvb1dnRnhSUlNPT0M1bFlQOWp2V2R1KzN6UjNvL2lDYlVleEJDZjNKRURXbmtWdEFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDM5MDY1CWZpbGU6TW9yel8wLjMuMTlfYW1kNjQuQXBwSW1hZ2UKeUZtaE9mWmRBTFNRUHVTazBld0laRG9tNmg0WnJZQmdLK2huci9VQWFYdmw5a1lsUzN6cVZRMFVCZUFJVTcrYm9SWmdGWVJuWnhRby82Q0lOMkptQlE9PQo="
     },
     "darwin-aarch64": {
-      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_universal.app.tar.gz?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXZYRituenJ3dDNEcDJISkdQeHYvWCttTE9ZeEtLaFV1czdlVlhNWFFRTzgwNmlFWG5jS2MvUTU1ZDRIemNSalVKbEZaVmc2MU03ZlF4YXYwMFMxL1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY2Njk3CWZpbGU6TW9yel8wLjMuMThfdW5pdmVyc2FsLmFwcC50YXIuZ3oKblpLSGFwVWdLQ3JtYmNSK0ZUbWhnT21QSmRzbXdoUDRvZlRYa2xGVi9ybG5vZUJ1Yys3Nm9FKytkaEVpSFJuU2FlbVAvRU5wRGdNUXBTMFZJeDdQQnc9PQo="
+      "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_universal.app.tar.gz?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWxKdFh4dmZTQUwrZWtvZ2ptZDh0NWtvWEVpaFp3dzE4cG1ES0ZVWE1Vem14MjZDNnFXR1RXdVlwY0l0bE5ZbnVZZStES3dINE85M3QxOThDYWlGWXdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDMzOTAwCWZpbGU6TW9yel8wLjMuMTlfdW5pdmVyc2FsLmFwcC50YXIuZ3oKQ3l4VEtuVytHYXgvYm5KRHA3d2Zybkg4RGpsWjU1d1NDclZHMFFzMFp5SzlBYkpjUHQvOS8vVENHSmUrRFE4WDdJZGN3czZMTU1uVjZzdlRZQW5VQkE9PQo="
     },
     "darwin-x86_64": {
-      "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_universal.app.tar.gz?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcXZYRituenJ3dDNEcDJISkdQeHYvWCttTE9ZeEtLaFV1czdlVlhNWFFRTzgwNmlFWG5jS2MvUTU1ZDRIemNSalVKbEZaVmc2MU03ZlF4YXYwMFMxL1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjY2Njk3CWZpbGU6TW9yel8wLjMuMThfdW5pdmVyc2FsLmFwcC50YXIuZ3oKblpLSGFwVWdLQ3JtYmNSK0ZUbWhnT21QSmRzbXdoUDRvZlRYa2xGVi9ybG5vZUJ1Yys3Nm9FKytkaEVpSFJuU2FlbVAvRU5wRGdNUXBTMFZJeDdQQnc9PQo="
+      "url": "https://count.morz.app/v0.3.19/Morz_0.3.19_universal.app.tar.gz?via=updater",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWxKdFh4dmZTQUwrZWtvZ2ptZDh0NWtvWEVpaFp3dzE4cG1ES0ZVWE1Vem14MjZDNnFXR1RXdVlwY0l0bE5ZbnVZZStES3dINE85M3QxOThDYWlGWXdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDMzOTAwCWZpbGU6TW9yel8wLjMuMTlfdW5pdmVyc2FsLmFwcC50YXIuZ3oKQ3l4VEtuVytHYXgvYm5KRHA3d2Zybkg4RGpsWjU1d1NDclZHMFFzMFp5SzlBYkpjUHQvOS8vVENHSmUrRFE4WDdJZGN3czZMTU1uVjZzdlRZQW5VQkE9PQo="
     }
-  },
-  "android": {
-    "url": "https://count.morz.app/v0.3.18/Morz_0.3.18_android.apk?via=updater",
-    "sha256": "84cbe7ab999207c17e60591a1d9da8a8bc5fae1b59487acf896dfeac65ba98dc"
   }
 }
