@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Morz 官方索引",
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-15",
   "plugins": [
     {
       "id": "morz.extract-note",
@@ -177,6 +177,38 @@
       "sha256": {
         "manifest": "f7b9fbea50c0ded6e53301aaf3859bad1689375899a4cc5243946259de259d87",
         "main": "e346f46ce14343a676e37f18856ff301082edc560de07ca9fd88012132c4259e"
+      }
+    },
+    {
+      "id": "morz.zh-segmenter",
+      "name": "中文分词",
+      "nameI18n": {
+        "zh": "中文分词",
+        "en": "Chinese segmentation"
+      },
+      "description": "为 Ctrl+B、Ctrl+方向键和双击选词提供更准确的中文分词（内置 segmentit 词典）。",
+      "descriptionI18n": {
+        "zh": "为 Ctrl+B、Ctrl+方向键和双击选词提供更准确的中文分词（内置 segmentit 词典，不增加主包体积）。",
+        "en": "More accurate Chinese word boundaries for Ctrl+B, Ctrl+Arrow and double-click word selection, powered by a bundled segmentit dictionary."
+      },
+      "author": "Morz",
+      "repo": "cumany/morz-zh-segmenter",
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "minAppVersion": "0.3.18",
+      "permissions": [
+        "editor:word-segmenter",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "首个版本：基于 segmentit 的增强中文分词，Ctrl+B / Ctrl+方向键 / 双击选词统一词边界；插件设置可关闭并回退宿主内置分词。",
+      "homepage": "https://github.com/cumany/morz-zh-segmenter",
+      "category": "editing",
+      "stars": 0,
+      "pushedAt": "2026-12-15",
+      "sha256": {
+        "manifest": "5dad079fc529904917052b89741dd0295fdac8264b0ccf1fa1f1ee5e65077a73",
+        "main": "2bf0d2ed3444b6e2d8f61d402eeecbceece04aabe75cb34e4d9ef600ffeb9bdd"
       }
     }
   ],
