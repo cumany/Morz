@@ -1,0 +1,16 @@
+{
+  "schema": "morz.dashboard-component/1",
+  "id": "daily-quote",
+  "name": "每日金句",
+  "description": "每天稳定显示一句，点一下换一句。",
+  "version": "1.0.0",
+  "author": "Morz",
+  "icon": "❝",
+  "defaults": {
+    "span": 6,
+    "rows": 2
+  },
+  "js": "const quotes = [\n  ['写作是把思考从脑子里请出来。', 'Morz'],\n  ['慢慢来，比较快。', 'Anonymous'],\n  ['我们重复做的事，造就了我们。', 'Aristotle'],\n  ['笔记不是存储，是思考的现场。', 'Morz'],\n  ['先完成，再完美。', 'Anonymous'],\n  ['一天一页，胜过一年一册。', 'Anonymous'],\n  ['把想法写下来，它才有机会长大。', 'Morz'],\n  ['真正的自由，是有条理地做重要的事。', 'Anonymous']\n];\nlet index = api.dayIndex(quotes.length);\nconst paint = () => {\n  const [text, from] = quotes[index];\n  el.innerHTML = '<div class=\"dq-text\"></div><div class=\"dq-from\"></div><button type=\"button\" class=\"dq-next\">换一句</button>';\n  el.querySelector('.dq-text').textContent = '“' + text + '”';\n  el.querySelector('.dq-from').textContent = '— ' + from;\n  el.querySelector('.dq-next').onclick = () => { index = (index + 1) % quotes.length; paint(); };\n};\npaint();\n",
+  "css": ".dq-text { font-size: 15px; line-height: 1.65; }\n.dq-from { margin-top: 6px; font-size: 10.5px; opacity: .65; }\n.dq-next { margin-top: 10px; }\n",
+  "fallback": "<div class=\"dq-text\">“写作是把思考从脑子里请出来。”</div><div class=\"dq-from\">— Morz</div>"
+}
