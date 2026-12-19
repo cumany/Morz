@@ -3,10 +3,156 @@ aliases:
   - 插件 SDK
 ---
 
-# Morz 插件 SDK（能力集 v1.10）
+# Morz 插件 SDK（能力集 v1.29）
 
 写一个 Morz 插件只需要两个文件：`manifest.json` + `main.js`。
 不需要构建工具，不需要打包，不需要 Node。
+
+> **发布时的 `minAppVersion` 写核心版本（0.3.x），不是免费线展示的 0.1.x**：
+> 免费版客户端内部也用核心版本做兼容检查，写 `0.1.x` 会让老核心误判为兼容。
+> 取你实际测试通过的最低 `0.3.x`，对应本页能力说明里的「宿主 0.3.x+」。
+
+v1.29 增量（宿主 0.3.20+）：
+- **`ctx.markdown.renderCode(source, lang, opts?)`**：在 `codeBlock` handler 内部复用
+  宿主自己的代码块组件渲染内层代码块（语法高亮、行号、语言徽标、复制按钮、主题变量）。
+  `opts.mode` 为 `"editor"`（默认，可交互）或 `"export"`（静态导出、无复制按钮）；可返回 Promise。
+- **`ctx.markdown.render(markdown, opts?)`**：用宿主完整 Markdown 管线渲染一段片段
+  （标题 / 列表 / 表格 / 代码块等），`opts.basePath` 指定相对链接基准。代码块在编辑器态同样
+  复用宿主代码块组件；导出态输出静态 Markdown HTML。旧宿主没有这两个方法，插件应 feature-detect
+  后回退到自造渲染器。见「`ctx.markdown` — 自定义代码块渲染与宿主渲染」。
+- **`ctx.markdown.toMarkdown(html, opts?)`**：复用宿主 DOMPurify + Turndown/GFM 管线把 HTML
+  转成 Markdown；`opts.article: false` 保留原始标题层级与结构（笔记导出/导入适配器）。
+  不落盘图片，`data:image` 原样保留；旧宿主没有此方法，插件应 feature-detect。
+- **`ctx.markdown.toMarkdownAsync(source, opts?)`**：流式异步版 HTML → Markdown，接受 HTML
+  字符串或 `Blob`；大文件在 Worker 中分块解析，不阻塞界面。默认返回 `{ markdown, images, kind }`，
+  把 `data:image` 解码成 `images`（每条带 `placeholder` / `name` / `mime` / `bytes`）并把正文里
+  的图片替换为占位符；`opts.extractImages: false` 时保留 data URL。旧宿主没有此方法，
+  插件应 feature-detect 后回退 `toMarkdown`。
+
+v1.28 增量（宿主 0.3.20+）：
+- **`ctx.ai` 统一 AI 接口**：插件复用「设置 › AI 与智能体 › AI 助手」里已配置的
+  PKMer AI / 手动 OpenAI 兼容接口与密钥，不需要自己保存 API Key。需要
+  `permissions: ["ai"]`；提供 `status()`、`complete()`、`run()`。
+  `complete()` 对齐原始 chat/completions（消息、流式、tools 声明返回 toolCalls）；
+  `run()` 由宿主托管工具循环，插件自己提供 system prompt、工具 schema 与
+  `execute`，也可用 `tools()` 查询并通过 `hostTools` 复用宿主内置只读工具。
+  见「`ctx.ai` — 统一 AI 接口」。
+
+v1.27 增量（宿主 0.3.20+）：
+- **`ctx.links.on(cb)`**：接收 `morz://plugin/<本插件 id>?…` 外部链接（登录回调、
+  授权参数等），参数原样透传、插件自行校验；只投递给对应插件，旧宿主为 `undefined`。
+  见「`ctx.links` — 插件链接」。
+- **`ctx.editor.cm` 增加 4 个同源导出**：`Prec`、`Facet`（`@codemirror/state`）、
+  `showTooltip`（`@codemirror/view`）、`syntaxTree`（`@codemirror/language`），
+  与编辑器共用同一份模块实例。
+
+v1.26 增量（宿主 0.3.20+）：
+- **图片压缩**：`ctx.images.compress(blob, options?)` 返回压缩后的 `Blob`（传 `File`
+  仍返回 `File` 并更新扩展名）。默认优先 WebP、质量 0.82；可指定
+  `type: "auto" | "image/webp" | "image/jpeg" | "image/png"`、`quality`（0–1）、
+  `maxEdge`（最长边像素，0 = 不缩放）。SVG / GIF / APNG / HEIC / 无法解码 / 未缩放且
+  没有至少小 15% 时原样返回，不抛错；旧宿主/部分来源没有 MIME 的 Blob 会按文件头识别。
+- **`ctx.vault.readBlob(path, { workspaceId? })`**：可按 id 读取指定工作区，
+  不再只能依赖活动文档所在库；右键菜单的 `target.workspaceId` 可直接传入。
+  不传时保持原行为。
+
+v1.25 增量（宿主 0.3.18+）：
+- **中文词边界插件**：`ctx.wordSegmenter.register({ segment(text) { ... } })` 提供同步
+  分词（返回按 `from` 升序、互不重叠的词区间）；Ctrl+B/I/K、Ctrl+方向键、双击选词
+  共用同一套词边界。后注册的优先，停用/注销自动回退宿主内置 `Intl.Segmenter`；
+  需要 `permissions: ["editor:word-segmenter"]`。适合 jieba-wasm / segmentit 等按需
+  安装的分词插件，不增加主包体积。示例见 `sdk-examples/word-segmenter/`。
+
+v1.24 增量（宿主 0.3.15+）：
+- **分屏控制**：`ctx.editor.layout()` 读布局，`focusPane / openInPane / closePane`
+  操作两栏（`pane-0` / `pane-1`）。固定两栏，不开放方向/比例。
+- **主题内模糊组合框**：`ctx.ui.combobox(options)` 创建与设置页一致的主题化输入框 +
+  候选浮层（模糊搜索、命中高亮、方向键 / Enter / Esc、多值分隔符），返回
+  `{ element, getValue, setValue, focus, close, destroy }`；插件停用自动销毁。
+- **`SettingField.suggestions`**：`text` 字段可声明 `"workspace-folders"` /
+  `"workspace-files"` 或候选字符串数组，宿主用模糊组合框渲染（替代原生 datalist）；
+  `suggestionsDelimiter: ","` 让逗号分隔的多值字段只匹配 / 替换当前一段。
+
+v1.23 增量（宿主 0.3.15+）：
+- **`ctx.ui.input / confirm`**：单行输入框与确认框（带校验、密码框、danger），
+  插件不再自绘 prompt；
+- **内嵌编辑器源码模式**：`ctx.editor.create({ mode: "source", onKeydown })`，
+  句柄新增 `getCursor / getSelection / setSelection / getLine / setMode`；
+  配合 `ctx.ui.floating` 可由插件自己组合出 `q:` 一类的悬浮源码窗口。
+
+v1.22 增量（宿主 0.3.15+）：
+- **`QuickPickHandle.setValue(value) / getRawValue()`**：把 Neovim cmdline 侧的新文本写回
+  面板（方案 B 镜像），setValue 会移动光标到末尾并重新取候选；`getRawValue` 返回未 trim 原文。
+
+v1.21 增量（宿主 0.3.15+）：
+- **`quickPick` 原始输入**：动态 `items(query, { rawQuery })` 与 `onPick(item, query, { rawQuery })`
+  保留尾随空格（`e ` / `:set ` 的补全不再丢空格）；
+- **`saveAs(path)` 覆盖确认**：目标已存在时先弹确认，取消则不改变绑定；
+- **`vault.stat()` 增加 `locked`**：区分 frontmatter `readonly: true`。
+
+v1.20 新增一组命令模式 / 文件生命周期接口（宿主 0.3.15+）：
+- **`quickPick.onKeydown`**：命令面板里的 Ctrl+F 等键位由插件先接管；
+- **`ctx.active.saveAs(path?) / isReadOnly()`**：`:w <path>`、untitled 另存与只读判断；
+- **`ctx.vault.stat(path)`**：文件状态（mtime / size / readonly）；
+- **`ctx.tabs.onRename(cb)`**：重命名/移动后按 tabId 拿到新旧路径；
+- **`notice(..., { kind: "warning" })`**。
+
+v1.18 新增一项（宿主 0.3.15+）：
+- **`ctx.ui.quickPick(options)`**：用宿主命令面板承载插件的「输入 + 候选列表」——
+  同样的外观、模糊搜索、方向键/Enter/Esc；候选可以是静态数组，也可以按输入动态取
+  （Neovim cmdline / 文件 / 符号选择）。见「`ctx.ui` — 界面」。
+
+> **TypeScript 类型（v1.17）**：下载
+> [morz-plugin-sdk.d.ts](https://cumany.github.io/Morz/sdk/morz-plugin-sdk.d.ts)
+> （公开仓：`docs/sdk/morz-plugin-sdk.d.ts`），放进插件目录后写
+> `import type { MorzPluginContext } from "./morz-plugin-sdk";` 即可获得完整的
+> `ctx` 类型。需要 `npm i -D @codemirror/view @codemirror/state`（`EditorView` /
+> `Extension` 类型）。文件由 `npm run sdk:types` 从 `src/plugin-sdk/index.ts` 生成，
+> 随 SDK 能力集版本更新；只含类型，不含运行时实现。
+
+v1.17 新增一项（宿主 0.3.15+）：
+- **`ctx.active.onChange` 详细事件 + `version()` + `applyChanges()`**：声明第二个参数的
+  回调会逐事务收到 `{ changes, version, source, userEvent }`，可做增量同步与回声抑制；
+  一参回调保持旧行为（160ms 防抖全文）。`applyChanges` 以单事务应用远端变更，
+  默认 `source: "remote"`。见「`ctx.active` — 当前编辑器」。
+
+v1.16 新增一项（宿主 0.3.15+）：
+- **`ctx.editor.visibleViews() / focusedView() / onViewsChange(cb)`**：可见编辑器视图清单与
+  变化事件（单栏/分屏、焦点、源码/实时/阅读/大纲模式）。多分屏下每个可见 view 有独立 id，
+  同一文档开在两栏是两个 view；事件按帧合并，先 `removed` 再 `added`。
+  需要 `editor:direct` 权限。见「`ctx.editor` — 编辑器直控」末尾。
+
+v1.15 新增三项（宿主 0.3.15+）：
+- **`ctx.active.isDirty() / save() / onSave(cb)`**：保存状态与主动保存（`:w` 映射、
+  停止前确认、保存状态展示）。`save()` 返回实际落盘的版本号。
+- **`ToolProcess` 流可靠性**（`ctx.tools`）：`onData` 带 `sequence`、按序交付、
+  退出前一定交付完；`onExit` 带 `reason`；`write()` 串行；新增 `stats()`。
+  契约同步更新：[PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)。
+- 见下方 `ctx.active` 与工具契约。
+
+v1.14 新增两项（宿主 0.3.14+）：
+- **外部工具 `ctx.tools`**：`tools` 权限 + `manifest.tools`；宿主代管下载 / 校验 / 执行，
+  插件只按 id 取用，不能带二进制、URL、路径或完整 env。契约见
+  [PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)。
+- **`ctx.editor.onViewChange(cb)`**：分屏聚焦 / 标签切换 / 文档替换时回调；订阅时先
+  回调一次，旧宿主只有首次回调。
+
+v1.13 新增一项（宿主 0.3.11+）：
+- **`ctx.ui.searchReplace(bridge)`**：把「就地替换」接进左侧栏搜索面板。注册后搜索 tab
+  出现替换开关，展开替换行即可全部替换 / 按文件替换，并带撤销历史（整批 + 单文件）。
+  核心只渲染 UI，扫描、规划、写入都由插件通过 bridge 完成——所以内测插件代码照样能从
+  精简版构建里整块剔除。bridge 形状见「`ctx.ui`」末尾的「侧栏搜索替换」。
+
+v1.12 新增三项（批量改写，宿主 0.3.11+）：
+- **`ctx.vault.findInFiles(paths, prefilter, options?)`**：在一批文档里预筛出含某字面量 /
+  正则的文件，只返回候选与命中数。桌面文件夹工作区由原生侧读盘匹配；其它情况分片扫描，
+  让出主线程、可取消。
+- **`ctx.vault.editMany(request)`**：按 hunk 批量改写多篇文档。开着的文档在编辑器缓冲上提交
+  （撤销历史保留）并立即保存；内容与预览时不一致可用 `replan` 按当前正文重算；整批结束只
+  触发一次索引刷新。返回每篇的反向 hunk，调用方可存成撤销日志。需要 `vault:write`。
+- **`workspaceId` 选项**：`list` / `read` / `findInFiles` / `editMany` 都可以显式指定目标库，
+  不依赖当前打开的文档。
+  旧宿主没有这两个方法，调用前先判断 `ctx.vault.editMany` 是否存在。详见「批量改写」小节。
 
 v1.2 新增**编辑器直控**（`ctx.editor.view / registerExtension / runCommand / cm`）：
 插件可以直接拿到 CodeMirror 6 视图、注册 CM6 扩展、复用内置格式命令——见
@@ -16,7 +162,7 @@ v1.3 新增两项：
 - **折叠 API 进 `ctx.editor.cm`**（`foldService / codeFolding / foldGutter / foldEffect /
   unfoldEffect / foldedRanges / foldable / foldKeymap`，来自 `@codemirror/language`），
   权限仍为 `editor:direct`；约束见下文 cm 小节。
-- **`ctx.vault.attachments()`**：列出所有非 Markdown 附件（图片 / docx 等），
+- **`ctx.vault.attachments(options?)`**：列出非 Markdown 附件（图片 / docx 等）；可传 `{ workspaceId }` 指定工作区，缺省用当前工作区。
   `FileInfo` 新增可选 `ext` 字段。
 
 v1.4 新增一项：
@@ -43,6 +189,10 @@ v1.8 新增两项：
   统一收进「插件」二级菜单。
 - **`ctx.ui.viewMode / setViewMode / onViewModeChange`**：插件工具栏可进入/退出
   阅读与专注模式，并跟随宿主快捷键同步状态；只开放这两个宿主视图状态。
+
+v1.11 新增一项：
+- **`SettingField.advanced?: boolean`**：进阶字段收进设置表单底部的「高级设置」折叠区，
+  默认不展开；不声明 = 常显。旧宿主会忽略该字段，照常显示所有字段。
 
 v1.10 新增一项：
 - **`SettingField.help?: string`**：在设置行 label 旁渲染一个 `?` 提示图标（悬停/聚焦显示），
@@ -73,6 +223,7 @@ v1.9 新增一项：
   "description": "One line about what it does",
   "descriptionI18n": { "zh": "一句话说明" },
   "category": "editing",
+  "icon": "sparkles",
   "sdk": 1,
   "permissions": ["vault:read", "editor:insert"]
 }
@@ -86,6 +237,12 @@ v1.9 新增一项：
 至少提供 `zh`。宿主显示时统一走 `manifestName()` / `manifestDescription()`，
 插件不要自己在模块顶层 `pick()` 或在 `main.js` 里拼界面语言。以后新增语言只需在
 映射里加语言代码，不改插件逻辑。
+
+**README 也按语言读取**：插件介绍弹窗按界面语言找仓库根目录的说明文件，中文优先
+`README.zh.md` / `README.zh-CN.md` / `README.zh-Hans.md` / `README_zh.md` /
+`README_zh-CN.md` / `README-zh.md` / `README-zh-CN.md`，都没有再回退 `README.md`。
+README 不会自动翻译：要中文介绍就单独提供中文文件。市场卡片的名称/描述不读 README，
+仍来自 manifest 的 `nameI18n` / `descriptionI18n`。
 
 **分类（`category`）**：单值、一层，写稳定英文 id，不写中文；用于插件管理器/市场按用途分组。
 一个插件只能选一个“用户会去哪里找它”的主分类，跨类能力靠描述和搜索解决。
@@ -108,6 +265,10 @@ v1.9 新增一项：
 - 内置插件和新提交的插件**必须且只能有一个**合法分类；旧插件缺失时归 `other`，不阻塞安装。
 - 不要写 `all`（UI 状态）、`builtin`（来源）、`sidebar`（入口位置）——这些不是功能分类。
 - 分类 id 由宿主翻译成界面语言；manifest 里不要写中文分类名，也不要加多选数组。
+
+**图标（`icon`，可选）**：内置图标名或 Lucide kebab 名（如 `"sparkles"` / `"git-fork"`），
+用于「设置 › 插件」的列表图标；缺省时第三方插件用索引里的 icon，内置插件回退名称首字母。
+市场索引里的 icon（仓库内路径或 URL）优先，加载失败再回退首字母。
 
 **main.js**
 
@@ -151,18 +312,59 @@ module.exports = {
 
 | 方法 | 说明 |
 |---|---|
-| `list()` | 列出所有 Markdown 文档 `FileInfo[]` |
-| `attachments()` | 列出所有非 Markdown 文件（图片 / docx 等附件）`FileInfo[]`，附小写 `ext`。可见集合由工作区后端决定（文件夹含图片+docx，Android 只有图片；PDF 与隐藏目录不在列）；懒加载桌面工作区会触发全盘扫描，不要频繁调用 |
-| `read(path)` / `write(path, text)` | 读 / 写全文 |
+| `list(options?)` | 列出所有 Markdown 文档 `FileInfo[]`；传 `{ workspaceId }` 按 id 取库 |
+| `attachments(options?)` | 列出非 Markdown 文件（图片 / docx 等附件）`FileInfo[]`，附小写 `ext`；`options.workspaceId` 可指定工作区。可见集合由工作区后端决定（文件夹含图片+docx，Android 只有图片；PDF 与隐藏目录不在列）；懒加载桌面工作区会触发全盘扫描，不要频繁调用 |
+| `read(path, options?)` / `write(path, text)` | 读 / 写全文；`read` 可传 `{ workspaceId }`。打开中的文档（含后台标签）优先读写实时缓冲：`read` 返回未保存编辑，`write` 同步缓冲并立即保存，未打开才直接读写磁盘 |
 | `create(path, text?)` | 不存在则创建 |
 | `exists(path)` / `rename(from,to)` / `remove(path)` / `trash?(path)` | 存在性 / 重命名 / 永久删除 / 移到回收站（宿主支持时） |
-| `readBlob(path)` / `writeBlob(path, blob)` | 图片等二进制 |
+| `stat(path, options?)` | 文件状态 `{ mtime, size, readonly?, locked? }`；不存在返回 null。`readonly` 含内置只读与打开中的 frontmatter 锁定；`locked` 只对打开中的文档为 true（v1.20/v1.21） |
+| `readBlob(path, options?)` / `writeBlob(path, blob)` | 图片等二进制；`readBlob` 可传 `{ workspaceId }` 指定工作区（v1.26）；桌面文件夹工作区返回的 Blob 会按扩展名带 MIME |
 | `setFrontmatter(path, key, value)` | 改 frontmatter 顶层标量（`undefined` 删除）；打开中的文档会同步编辑器缓冲。数组/嵌套/块标量不支持，会抛错 |
 | `on("create" \| "modify" \| "delete" \| "rename", cb)` | 文件事件，返回取消函数 |
 | `search(query, { limit?, caseSensitive?, folder? })` | 全文搜索，返回命中与片段 |
 | `renameWithLinks(from, to)` | 重命名并同步更新所有文档里的引用 |
 | `snapshot()` | 全库文本快照 `Promise<Map<path, text>>`；3 秒 TTL + 文件事件自动失效，多个面板/代码块共享一次读盘 |
 | `invalidateSnapshot()` | 主动作废快照（下次 `snapshot()` 重新读盘） |
+| `findInFiles(paths, prefilter, options?)` | （v1.12）预筛含某字面量 / 正则的文件，返回 `{ files: [{ path, count }], engine }` |
+| `editMany(request)` | （v1.12）按 hunk 批量改写多篇文档，返回每篇的反向 hunk；需要 `vault:write` |
+
+#### 批量改写：`findInFiles` + `editMany`（v1.12）
+
+「先扫全库、再精改一批」的工具（全局替换、批量整理）用这两个方法，不要自己逐篇
+`read` + `write`——那样已打开的文档会被磁盘版覆盖，索引也会每篇刷新一次。
+
+```ts
+// 1) 预筛：只保证「不漏」。js 用于回退扫描；rust 是等价的 Rust 正则（大小写开关内联），
+//    null 表示原生侧不认、只走 JS。返回候选文件 + 命中数，顺序稳定。
+const { files } = await ctx.vault.findInFiles(paths, { js: /foo/gi, rust: "(?i)foo" });
+
+// 2) 精确匹配由调用方做：逐篇读正文，算出每处 { from, to, insert } 和内容指纹
+const edits = [];
+for (const { path } of files) {
+  const text = await ctx.vault.read(path);
+  edits.push({ path, hash: fingerprint(text), hunks: locate(text) });
+}
+
+// 3) 一次提交。指纹不符的文件按当前正文重算；返回 null 表示跳过
+const result = await ctx.vault.editMany({
+  edits,
+  replan: (path, current) => locate(current),
+  userEvent: "input.my-plugin",
+  onProgress: (done, total) => showProgress(done, total),
+});
+```
+
+- **坐标在「与磁盘一致的 raw 文本」上**（含 BOM / CRLF）。已打开的文档由宿主还原成 raw
+  比对、再映射回编辑器缓冲，所以预览、写入、撤销三步用同一套坐标。
+- 每篇先比对指纹：一致就直接用 hunk；不一致时调 `replan`（可异步），返回 `null` / 空数组
+  = 这篇跳过；没传 `replan` 则指纹不符直接跳过。
+- 宿主不碰的文件列在 `result.skipped`：`readonly`（`readonly: true` 或用户锁定）、
+  `protected`（内置指南）、`conflict`（有未保存修改且磁盘上被别的程序改过）、`missing`、
+  `error`。
+- `signal` 中止后已写入的不回滚，`result.cancelled === true`。
+- `result.applied[i].reverse` 是「替换后坐标里把新文本换回原文」的反向 hunk；撤销 = 把它
+  当普通 hunk、指纹传 `afterHash` 再调一次。文件此后又改过的话指纹对不上，自然跳过。
+- 写入前宿主会给文件历史留快照；整批正文合计超过 4M 字符时不留，撤销由调用方负责。
 
 ### `ctx.search` — 全库全文检索
 
@@ -200,10 +402,91 @@ for (const hit of hits) {
 | `scrollPos()` | 滚动视口顶部对应的文档位置 |
 | `scrollProgress()` | 滚动进度 `0–1`；整篇一屏放下时为 `1` |
 | `onScroll(cb)` | 滚动回调 `(topPos, progress)`，按帧合并 |
-| `onChange(cb)` | 文档变化回调，返回取消函数 |
+| `onChange(cb)` | 文档变化回调。一参 `cb(text)` 为防抖全文（旧行为）；**两参 `cb(text, change)` 启用 v1.17 逐事务事件**。返回取消函数 |
+| `version()` | 当前文档版本（初始 0，每次成功事务 +1） |
+| `applyChanges(changes, options?)` | 以单事务应用多个变更（坐标基于变更前文档），默认 `source: "remote"` |
 | `onPathChange(cb)` | **当前文档切换**回调（参数为路径，无文档时 null）。跟随文档刷新的面板用它，别轮询 |
+| `isDirty()` | 当前文档相对磁盘是否有未保存修改 |
+| `saveAs(path?)` | 另存为：省略 `path` 弹宿主对话框，传工作区相对路径直接写；返回 `SaveResult` |
+| `isReadOnly()` | 当前文档是否只读（内置帮助文档 / frontmatter `readonly: true`） |
+| `save()` | 主动保存当前文档，`Promise<SaveResult>`（见下） |
+| `onSave(cb)` | 保存成功回调（手动/自动保存都触发），返回取消函数 |
+
+```js
+// v1.15：:w 映射、停止插件前确认、保存状态展示
+async function saveNow() {
+  if (!ctx.active.isDirty()) return { ok: true };
+  const result = await ctx.active.save();
+  if (!result.ok) console.warn("保存失败", result.error);
+  return result;
+}
+
+ctx.active.onSave(({ path, version, source }) => {
+  // source: "manual" | "auto"；version 是实际落盘的文档版本
+  status.set(`saved ${path} @ v${version}`);
+});
+```
+
+`save()` 语义：
+
+- 只有真正写盘成功才 `ok: true`；`version` 是**实际保存的那一版**，保存期间继续输入
+  不会让这次结果误报成新版本（`isDirty()` 仍为 `true`）。
+- untitled / 只读 / 锁定文档直接返回 `ok: false` 和明确 `error`，不会弹「另存为」。
+- 保存失败（权限、磁盘、冲突取消）时 `isDirty()` 保持 `true`，`onSave` 不触发。
+- 自动保存成功也广播 `onSave`，`source: "auto"`。
+- `saveAs(path?)`：传工作区相对路径时写入并把当前标签绑到新路径；目标已存在会先弹
+  覆盖确认（取消返回 `ok:false`，绑定不变）。省略时走宿主「另存为」对话框。成功返回实际
+  `path/version`，取消返回 `ok:false`。
+- `isReadOnly()`：只读文档不要调用 `save()`/`saveAs()`；宿主会拒绝并返回错误。
+
+**增量同步与回声抑制（v1.17）**
+
+```js
+const off = ctx.active.onChange((text, change) => {
+  if (change.source === "remote") return;   // 远端回灌，不要再回传
+  for (const c of change.changes) {
+    // c.from / c.to 基于**变更前**文档；一次 CM6 事务一个事件
+    void nvimBufSetText(c.from, c.to, c.insert);
+  }
+});
+
+// Neovim → 编辑器：远端文本写回，标 remote（插件自己的 onChange 可跳过）
+ctx.active.applyChanges(
+  [{ from: 10, to: 12, insert: "新" }],
+  { source: "remote" },
+);
+```
+
+- `changes` 坐标是变更前文档的 UTF-16 偏移，升序且不重叠；一次 CM6 事务产生一个事件，
+  宿主不会把多个事务压成一个 `changes`。
+- `version` 在回调前已经更新，回调里的 `ctx.active.version()` 与事件 `version` 一致。
+- `source`：`user`（键入/删除）、`api`（`ctx.active.setText/insert/replaceRange`）、
+  `remote`（跨栏同步、`applyChanges` 默认）、`undo` / `redo`、`unknown`。
+- `userEvent` 是 CM6 原始标注（如 `input.type`、`delete.backward`）。
+- **兼容开关在形参个数**：只声明一个参数（或写 `change = undefined` 默认参数）会走旧路径，
+  停手约 160ms 收到全文；声明两个普通参数才启用逐事务事件，不会额外给大文档做逐键 toString。
+- `applyChanges` 单次 dispatch、Ctrl+Z 一步回退；越界自动夹紧，重叠/降序抛错；
+  `options.userEvent` 可覆盖默认的 `input.plugin.<source>`。
 
 需要 CodeMirror 视图本体（装饰、keymap、lint）时，见下面的 `ctx.editor` 直控。
+
+### `ctx.tabs` — 标签页
+
+| 方法 | 说明 |
+|---|---|
+| `list()` | 打开的全部标签 `{ id, name, path, active, dirty }[]`；`id` 生命周期内稳定 |
+| `active()` | 当前活动标签 |
+| `activate(id)` / `close(id)` | 切换 / 关闭（关闭会走未保存确认） |
+| `create(text?)` | 新建未命名文档并激活，返回 id |
+| `onChange(cb)` | 标签增删/排序/路径/脏状态变化 |
+| `onRename(cb)` | 文件重命名/移动（v1.20）：`{ tabId, oldPath, newPath, kind }`；目录改名会对每个受影响的打开标签各发一次 |
+
+```js
+const off = ctx.tabs.onRename(({ oldPath, newPath }) => rebindBuffer(oldPath, newPath));
+```
+
+> `saveAs()` 不是 rename：它只触发 `onChange`，路径从 `tabs.list()` 或
+> `ctx.active.path()` 读取即可。
 
 ### `ctx.editor` — 编辑器直控
 
@@ -249,7 +532,8 @@ ctx.editor.runCommand("insertTable", 3, 4);        // 3 行 4 列表格
 | `toggleFormat` | `"strong" \| "emphasis" \| "underline" \| "code" \| "strike" \| "highlight" \| "superscript" \| "subscript" \| "inlineMath" \| "comment" \| "kbd"` | 切换行内格式 |
 | `applyHighlight` / `removeHighlight` | emoji? | 荧光笔 |
 | `clearFormat` | — | 清除行内格式 |
-| `insertLink` | — | 插入链接 |
+| `insertLink` | — | 插入 Markdown 外链 |
+| `insertWikilink` | — | 插入内部链接 `[[…]]` |
 | `toggleQuote` / `toggleTask` | — | 引用 / 任务列表 |
 | `toggleList` | `"bullet" \| "ordered" \| "task"` | 列表类型 |
 | `indentList` | `-1 \| 1` | 列表缩进 |
@@ -286,12 +570,95 @@ const view = ctx.editor.view();      // EditorView | null
 view.dispatch({ /* … */ });          // CodeMirror 6 官方 API
 ```
 
-- `ctx.editor.cm`：CodeMirror 6 运行时构造器（`ViewPlugin` / `Decoration` / `WidgetType` / `keymap` / `MatchDecorator` / `EditorSelection` / `EditorState` / `StateField` / `StateEffect` / `Compartment` / `RangeSetBuilder`，以及 v1.3 的折叠族 `foldService` / `codeFolding` / `foldGutter` / `foldEffect` / `unfoldEffect` / `foldedRanges` / `foldable` / `foldKeymap`）。插件环境没有 `require`，从这里取；写 TS 时 `npm i -D @codemirror/view @codemirror/state @codemirror/language` 只为拿类型。
+- `ctx.editor.cm`：CodeMirror 6 运行时构造器（`ViewPlugin` / `Decoration` / `WidgetType` / `keymap` / `MatchDecorator` / `EditorSelection` / `EditorState` / `StateField` / `StateEffect` / `Compartment` / `RangeSetBuilder`，v1.3 的折叠族 `foldService` / `codeFolding` / `foldGutter` / `foldEffect` / `unfoldEffect` / `foldedRanges` / `foldable` / `foldKeymap`，以及 v1.27 的 `Prec` / `Facet` / `showTooltip` / `syntaxTree`）。插件环境没有 `require`，从这里取；都是与编辑器同一份模块实例，扩展身份才会被识别；写 TS 时 `npm i -D @codemirror/view @codemirror/state @codemirror/language` 只为拿类型。
 - **折叠约束（v1.3）**：编辑器已内置 `codeFolding()`（列表折叠），插件**不要重复安装**；`foldService` 回调在 CM 事务内部执行，必须 try/catch 并在异常时返回 `null`——向外抛会触发编辑器 state 重建（撤销历史丢失）；折叠范围不进入行内装饰的 atomic 体系，光标/选区进入隐藏区的行为属自负区。`foldGutter` 会改变正文左侧布局，只在确实需要 gutter UI 时安装。遍历 `foldedRanges(state)` 等 RangeSet 请用 `.between(from, to, cb)` 回调（与宿主核心一致）；`iter()` 游标与 `for...of` 在打包产物上不可靠，不要用。
 - `registerExtension(ext)`：扩展在独立 compartment 中运行，停用插件或调用返回的取消函数时**整组移除**。装载/重配置失败会被捕获，但扩展**运行期**回调抛错无法隔离（见下方「失败隔离」）——请自行 try/catch。文档未打开时自动暂存，打开后生效。
 - **稳定性承诺**：`view()` 与 `cm` 里的对象遵循 CodeMirror 6 官方 API 稳定性（[codemirror.net/docs/ref](https://codemirror.net/docs/ref/)）；Morz 内部对象（`MarkdownEditor` 实例、私有 state field、`.md-*` 类名细节）**不承诺**。
 - **自负区**：用 `view.dispatch` 直接改渲染结构（块替换/隐藏行）能力上可行，但会破坏所见即所得映射与撤销语义，宿主不做兼容保证——发布前用真实文档自查导出/双链/撤销。文本修改优先 `ctx.active`，只读高亮优先 `highlight()`。
 - 大文档的装饰请按 `view.visibleRanges` 计算，不要整篇扫描。
+
+> **快捷键冲突（v1.18 行为说明）**：用户在「设置 › 快捷键」里**删除**某个宿主快捷键后，
+> 该组合不再被宿主捕获（`defaultPrevented` 为 false），插件可以在 `keydown` 里接手；
+> 如果只是**改绑**到别的键，宿主会继续吞掉旧默认键（事件不会到达插件），避免误触旧命令。
+> 插件仍应先判断 `event.defaultPrevented`，并在自己处理时 `preventDefault()`。
+
+#### `visibleViews()` / `focusedView()` / `onViewsChange()` — 多分屏（v1.16）
+
+需要 `editor:direct` 权限。回答三个问题：**现在有几个可见编辑器、各自是哪篇文档、焦点在哪。**
+
+```js
+const snapshot = ctx.editor.visibleViews();
+// [{ id, view, path, mode, focused, paneId }, ...]
+
+const focused = ctx.editor.focusedView(); // EditorView | null
+
+const off = ctx.editor.onViewsChange(change => {
+  switch (change.type) {
+    case "added":   /* change.view：新可见的 EditorView */ break;
+    case "removed": /* change.viewId：已销毁/隐藏，不要再用旧 view */ break;
+    case "focused": /* change.viewId：焦点移到该 view */ break;
+    case "mode":    /* change.viewId + change.mode */ break;
+  }
+});
+```
+
+语义：
+
+- 只返回**当前可见**的编辑器：单栏最多 1 个，分屏最多 2 个；后台标签页不返回，
+  被插件视图/附件预览占用的栏也不返回。
+- `id` 在 view 生命周期内稳定；同一文档开在左右两栏是**两个不同 id**。标签切走或分屏
+  合并后 id 作废，重新可见会拿到新 id——不要用 path 代替 id。
+- `path` 是工作区相对路径；未命名文档/系统单文件为 `null`。
+- `mode` 按栏计算：`source` / `live` / `reading` / `outline`（阅读模式是全局的，
+  两栏会同时是 `reading`）。插件视图/附件没有编辑器，不会出现在清单里。
+- `focused` 同一时刻最多一个 true；`focusedView()` 与它一致。焦点不在编辑器
+  （插件视图/附件/弹窗）时为 `null`。
+- 事件按帧合并，不补发历史；订阅后先调用 `visibleViews()` 取基线。
+- 标签切换按 **removed → added** 顺序发出；分屏新增先 `added` 再 `focused`。
+- 事件合并只保证最终状态不丢，不保证每个中间状态都有一帧。
+
+Neovim 一类“每栏独立 buffer/cursor”的集成：
+
+```js
+const attached = new Map(); // viewId -> 该 view 的远端状态
+const sync = () => {
+  const now = new Set(ctx.editor.visibleViews().map(v => v.id));
+  for (const id of attached.keys()) if (!now.has(id)) { attached.get(id).detach(); attached.delete(id); }
+  for (const view of ctx.editor.visibleViews()) {
+    if (!attached.has(view.id)) attached.set(view.id, attach(view));
+    attached.get(view.id).setMode(view.mode);
+  }
+};
+sync();
+ctx.editor.onViewsChange(sync);
+```
+
+上面的接口只读；需要操作分屏时见下一节。插件视图仍然不能注册成某一栏，
+界面走 `ctx.views`；右侧栏/状态栏走 `ctx.ui`。
+
+#### `layout()` / `openInPane()` / `focusPane()` / `closePane()` — 分屏控制（v1.24）
+
+最多两栏（`pane-0` 主栏 / `pane-1` 副栏），不开放方向、比例或 pane 数量：
+
+```js
+ctx.editor.layout();
+// { split: false, orientation: "horizontal", ratio: 0.5, activePane: "pane-0" }
+
+// 在副栏打开当前文档副本（未分屏时自动按当前方向分屏）
+await ctx.editor.openInPane("pane-1", null);
+
+// 在副栏打开指定工作区文档；focus:false = 只挂过去，不切走焦点
+await ctx.editor.openInPane("pane-1", "notes/today.md", { focus: false });
+
+ctx.editor.focusPane("pane-0");   // true/false
+ctx.editor.closePane("pane-1");   // 只支持副栏；合并后保留当前聚焦文档
+```
+
+- 需要 `editor:direct`；
+- `openInPane` 的 `path` 是当前工作区相对路径，`null` = 当前文档副本；
+- 窗口太窄（<760px）或移动端不能创建分屏，返回 `false`；
+- 分屏创建时仍会聚焦新栏（即使传了 `focus:false`），因为宿主需要实例化第二个编辑器；
+- 方向/比例是用户布局偏好，插件只能读，不能改。
 
 ### `ctx.meta` — 元数据
 
@@ -379,16 +746,177 @@ for (const row of result.rows) {
 - 插件也可以 `ctx.services.provide("my.plugin:search", api)` 暴露自己的服务（生命周期自动回收）。
 - `row.page` 与 Dataview 代码块页面上下文一致。
 
-### `ctx.images` — 图床
+### `ctx.wordSegmenter` — 词边界 / 中文分词（v1.25）
+
+宿主默认用浏览器内置 `Intl.Segmenter`（零依赖）取中文词边界，供 Ctrl+B/I/K 格式化、
+Ctrl+方向键按词移动、双击选词使用。插件可以注册更准的同步分词器覆盖它，适合把
+`jieba-wasm` / `segmentit` 之类的词典按需装成独立插件，而主包不增加体积。
+
+| 方法 | 说明 |
+|---|---|
+| `register(provider)` | 注册 `{ segment(text) }`；返回注销函数。后注册的优先；插件停用自动注销并回退内置分词。需要 `editor:word-segmenter` 权限 |
+
+`segment(text)` 必须**同步**返回该段文本内所有词区间（按 `from` 升序、互不重叠；
+空白和标点可省略；偏移是该参数文本内的 UTF-16 偏移）。需要异步加载 WASM/词典时，
+在初始化完成后再调用 `register`，未就绪期间宿主自动用内置分词：
+
+```js
+module.exports = {
+  async activate(ctx) {
+    const segmenter = await createMySegmenter(); // 加载词典 / 初始化 jieba-wasm
+    ctx.wordSegmenter?.register({
+      segment(text) {
+        const out = [];
+        let offset = 0;
+        for (const word of segmenter.cut(text)) {
+          if (/[\p{L}\p{N}_]/u.test(word)) out.push({ from: offset, to: offset + word.length });
+          offset += word.length;
+        }
+        return out;
+      },
+    });
+  },
+};
+```
+
+内置分词在遇到连续单字汉字段时会两两合并（例如把 ICU 切开的「图|标」合回「图标」）；
+插件可以完全替换这套边界。示例见 `sdk-examples/word-segmenter/`。
+
+### `ctx.links` — 插件链接（v1.27）
+
+接收外部程序 / 浏览器唤起 Morz 时发来的 `morz://plugin/<本插件 id>?…` 链接
+（例如账号登录完成后的回调参数）。不需要新增权限；旧宿主没有该能力时
+`ctx.links` 为 `undefined`，使用前先判断。
+
+| 方法 | 说明 |
+|---|---|
+| `on(cb)` | 注册 `(params: Record<string, string>) => void` 回调；返回取消订阅函数，插件停用/卸载时自动取消 |
+
+```js
+if (ctx.links) {
+  ctx.links.on((params) => {
+    // 参数来自外部，必须自行校验 state 等字段；不要假设它可信
+    if (params.error === "access_denied") return handleCancel(params.state);
+    if (params.app_code) return finishLogin(params.app_code, params.state);
+  });
+}
+```
+
+语义与边界：
+
+- **只投递给对应插件**：订阅键来自宿主 manifest 的 `id`，别的插件收不到，也不能代收。
+- **先存后发**：Morz 被链接唤起时插件可能还没启动。宿主先暂存**最近一条**（新链接
+  覆盖旧链接），等插件注册回调后只交一次；**60 秒**内有效，过期丢弃（一次性授权码
+  60 秒失效）。
+- **不校验参数**：查询字符串按原名/原值透传（重复键取最后一个）；`state`、授权码等
+  由插件自己核对。
+- **不写日志**：宿主不会把链接参数写入控制台或日志。
+- **不受「允许 `morz://` 链接写入」开关限制**：只转交参数，不改笔记。
+- **未安装 / 已停用**：宿主用 toast 提示用户，不会静默丢弃。
+- 回调抛错由宿主捕获并记到控制台（只含插件 id，不含参数），不影响其他回调。
+- 回调里的 `params` 是独立副本，修改不会影响其他订阅者。
+
+### `ctx.ai` — 统一 AI 接口（v1.28）
+
+宿主把「设置 › AI 与智能体 › AI 助手」的 provider 配置（PKMer 登录 / 手动
+OpenAI 兼容地址、模型、密钥、温度）统一暴露给插件。插件不用重复存 Key，也不会
+拿到 Key 原文；请求由宿主发出，密钥只在宿主侧使用。
+
+需要 `permissions: ["ai"]`（manifest 不写 `permissions` 时视为全部允许）；旧宿主
+没有该能力时 `ctx.ai` 为 `undefined`，使用前先判断。AI 助手插件停用时
+`status()` 返回 `state: "disabled"`，`complete()/run()` 会拒绝；未配置 provider
+时返回 `state: "unconfigured"` 并给出可行动提示。
+
+| 方法 | 说明 |
+|---|---|
+| `status()` | 返回 `{ available, state, provider?, label?, model?, message? }`；`state` 为 `"ready" \| "disabled" \| "unconfigured"` |
+| `tools()` | 返回宿主内置、可直接复用的只读工具元信息 `AiToolInfo[]`：`search_notes` / `read_note` / `list_notes` / `get_note_meta` / `get_active_note` / `get_vault_stats`（name、description、parameters、source: "host"） |
+| `complete(request)` | 发一轮 chat/completions（支持 system、多轮 messages、流式回调、`tools` 原始声明）；返回 `{ text, toolCalls, usage?, finishReason?, toolsUnsupported? }`，**不执行** toolCalls |
+| `run(request)` | 宿主托管工具循环：插件提供 `tools`（含 `execute`）、可选 `hostTools` 名单与自己的 system prompt；宿主负责请求模型、执行工具、回传 tool 结果、循环保护与步数上限，返回最终文本、完整 messages、toolCalls 记录与累计 usage |
+
+```js
+// manifest: { ..., "permissions": ["ai"] }
+
+const status = await ctx.ai.status();
+if (!status.available) {
+  ctx.ui.notice(status.message ?? "AI 未配置", { kind: "info" });
+  return;
+}
+
+// 一次性补全/流式（等价于直接调用配置好的 API 渠道）
+const reply = await ctx.ai.complete({
+  system: "你是笔记标题助手，只输出标题。",
+  messages: [{ role: "user", content: ctx.active.text().slice(0, 2000) }],
+  onText: delta => { /* 自己渲染流式 */ },
+});
+
+// 工具循环：插件自己定义工具与提示词，宿主统一配置模型
+const result = await ctx.ai.run({
+  system: "先查笔记，再回答。",
+  messages: [{ role: "user", content: "缓存策略是什么？" }],
+  hostTools: ["search_notes", "read_note"], // 复用宿主内置只读工具
+  tools: [{
+    name: "find_notes",
+    description: "按关键词查笔记",
+    parameters: {
+      type: "object",
+      properties: { query: { type: "string" } },
+      required: ["query"],
+    },
+    async execute(input) {
+      const hits = await ctx.search.query(input.query, { limit: 5 });
+      return { content: hits.map(hit => `${hit.path}: ${hit.text}`).join("\n") };
+    },
+  }],
+  maxSteps: 4,
+  onToolCall: call => { /* 可选：显示工具执行中（call.source 为 plugin / host） */ },
+  onToolResult: (call, result) => { /* 可选：显示工具结果 */ },
+});
+ctx.ui.notice(result.text, { kind: "info" });
+```
+
+宿主内置工具清单可用 `ctx.ai.tools()` 查询（返回 name / description / parameters / source）；
+目前只有只读工具：`search_notes`、`read_note`、`list_notes`、`get_note_meta`、
+`get_active_note`、`get_vault_stats`。插件自己的工具与 `hostTools` 在 `run()` 中合并发送，
+同名冲突或未知 hostTools 名称会报错；执行结果里的 `toolCalls[].source` 标明来源。
+内置写工具（create/append/replace）、AI 记忆与 `ask_user` 不暴露给插件：要写笔记请
+在自己的工具里调用 `ctx.vault` / `ctx.active` 并自行处理审批与冲突。
+
+语义与边界：
+
+- **prompt 和工具归插件**：`run()` 只发送插件给的 `system` / `messages` / `tools`
+  与显式请求的 `hostTools`；不会自动注入 AI 助手的默认提示词、`.morz/ai-memory`
+  记忆、全库检索/写笔记工具或写审批卡。插件要查库可以复用 `hostTools`，也可以
+  在自己的工具里调用 `ctx.vault` / `ctx.search` 等接口。
+- **工具执行**：`tools[].execute(input, { signal, callId })` 可返回字符串或
+  `{ content, isError? }`；抛错会作为错误结果回给模型（连续失败 4 次触发保护）。
+  `readOnly` 默认 `true`，同参数重复只读调用会先警告再停止；会写数据的工具请
+  显式设 `readOnly: false`。
+- **工具循环**：`maxSteps` 1–12，缺省用 AI 助手设置里的「工具调用上限」；返回
+  `maxSteps: true` 时 `messages` 已包含工具结果，可继续下一轮。`loopStop` 为
+  `"repeated_read" \| "repeated_failure"`。
+- **流式与取消**：`stream` 默认 `true`；`onText` 收文本增量，`onEvent` 收原始
+  流事件（含 reasoning / tool_calls 增量 / usage / finish_reason）；`signal` 传入
+  `ctx.lifecycle.signal` 或自定义 AbortSignal，插件停用时自动中止。`run()` 被中止
+  返回 `stopped: true`（已生成部分保留在 `messages` 中）。
+- **密钥隔离**：`status()` 只返回 provider 类型、显示名、模型名；不返回 API Key
+  或 PKMer token。插件只使用宿主发出的请求通道，不能借 `ctx.ai` 读取密钥。
+- **错误**：未配置/鉴权/网络错误会以可读的 `Error` 抛出（复用 AI 助手的错误映射）；
+  `complete()` 的 `toolCalls` 只是模型返回的原始调用，需要插件自己执行。
+- **返回的 `messages`**：`run()` 返回不含 system 的完整对话，可直接作为下一轮
+  `messages` 继续对话；`usage` 为本次工具循环内所有模型请求的累计值。
+
+### `ctx.images` — 图床与图片处理
 
 核心负责"图片存到本地"（assets 目录 / data URI，设置里可选）。
 插件可以注册**上传器**接管：插入图片时宿主先问上传器，返回 URL 就用 URL，
-返回 `null`（或抛错）就回退本地保存。
+返回 `null`（或抛错）就回退本地保存。需要压缩已有图片时用 `compress`。
 
 | 方法 | 说明 |
 |---|---|
 | `registerUploader({ id, name, upload })` | 返回取消函数；后注册的优先 |
 | `listUploaders()` | 当前注册的上传器 |
+| `compress(blob, options?)` | （v1.26）压缩/缩放图片，返回 `Blob`。选项 `{ type?: "auto" \| "image/webp" \| "image/jpeg" \| "image/png"; quality?: number; maxEdge?: number }`；默认 auto（WebP 优先）、质量 0.82、不缩放 |
 
 ```js
 ctx.images.registerUploader({
@@ -402,10 +930,23 @@ ctx.images.registerUploader({
     return (await res.json()).url;     // 返回 URL 就写进 Markdown
   },
 });
+
+// 压缩库内图片（例如设为壁纸/上传前）：读图时显式带上来源工作区
+const raw = await ctx.vault.readBlob("assets/photo.png", { workspaceId: target.workspaceId });
+const small = raw ? await ctx.images.compress(raw, { maxEdge: 2560, quality: 0.82 }) : null;
 ```
 
 **约定**：上传失败一定要返回 `null`，不要抛异常——宿主会回退本地保存，
 否则用户会以为图片没插进去。完整的图床上传器可以看 [morz-image-host](https://github.com/cumany/morz-image-host)。
+
+`compress` 的边界：
+
+- SVG（矢量）、GIF / APNG（动画会被压成静帧）、HEIC / HEIF（解码不保证）原样返回；
+- 解码/编码失败、未缩放且结果没有比原图小至少 15% 时也返回原 Blob，不抛错；
+- `quality` 夹到 0.4–0.98，PNG 忽略质量参数；JPEG 透明区域铺白底；
+- 指定 `type: "image/webp"` 但当前环境不支持 WebP 编码时返回原图（不会悄悄换格式）；
+- 传 `File` 返回 `File`（保留文件名并更新扩展名）；传普通 `Blob` 返回 `Blob`；
+- 显式输入非 `Blob` 会抛 `TypeError`。
 
 ### `ctx.daily` — 每日笔记
 
@@ -432,10 +973,16 @@ await ctx.daily.open(new Date(2026, 10, 20));
 | `openPanel(id)` | 打开本插件注册的面板（状态栏条目点击、命令跳转） |
 | `statusBar({ id?, text, title?, onClick? })` | 状态栏条目，返回可刷新句柄。**默认显示**，用户可在状态栏右键「插件状态项」逐个隐藏；同一插件注册多个状态项时务必声明稳定的 `id`，显隐按它记忆 |
 | `ribbon({ title, icon, onClick })` | 图标按钮（v1 渲染在状态栏；与状态项同规则：默认显示，可在状态栏右键隐藏） |
-| `notice(msg, { kind, timeout })` | 右上角提示 |
+| `notice(msg, { kind, timeout })` | 右上角提示；`kind` 支持 `info` / `success` / `warning` / `error`（v1.20） |
+| `input(options)` | 单行输入框（v1.23）：`{ title, message?, placeholder?, value?, password?, validate? }` → `Promise<string \\| null>`；校验失败会带着错误文案重开 |
+| `confirm(options)` | 确认框（v1.23）：`{ title, message?, confirmLabel?, cancelLabel?, danger? }` → `Promise<boolean>` |
+| `combobox(options)` | 主题内模糊组合框（v1.24）：输入框 + 候选浮层（模糊过滤、命中高亮、方向键 / Enter / Esc、多值分隔符）；返回 `{ element, getValue, setValue, focus, close, destroy }`，插件停用自动销毁 |
+| `quickPick(options)` | 快速选择面板（v1.18）：复用命令面板的输入框、模糊搜索与键盘，候选由插件提供。返回 `{ close }`；插件停用自动关闭 |
+| `matchesShortcut(eventOrKey)` | 判断按键是否被宿主/其它插件占用（v1.19）：传 `KeyboardEvent` 或 `"Mod-d"`，返回 boolean |
 | `menu({ label, icon?, when?, enabled?, run })` | 编辑器右键菜单项。**一律收进「插件」二级子菜单**（所有插件同规则，主菜单不随插件数量膨胀）；`when: "editor-selection"` 只在有选区时出现；`enabled(pos)` 按右键位置决定是否显示；`run(pos)` 收到右键文档偏移；`icon` 用内置图标名或 Lucide 名，缺省用通用命令图标 |
 | `decorateFileTree({ id?, decorate(entry) })` | 原生文件树装饰（图标 / 徽标 / 颜色 / 提示），返回 `{ refresh }` 句柄。provider 每个可视行调用一次，**必须同步、O(1)**；宿主 catch 异常并降级 |
 | `fileTreeMenu({ label, icon?, when?, enabled?, run })` | 文件树右键菜单项，收进「插件」二级菜单；`when` 默认 `any`，可选 `file` / `folder` / `background`；`run(ctx)` 收到 `{ workspaceId, path, name, kind }` |
+| `searchReplace(bridge)` | 侧栏搜索面板的替换桥（v1.13）：替换开关、替换行与撤销历史都由宿主渲染，扫描 / 写入由插件完成。插件停用自动撤销注册 |
 | `floating(spec)` | 浮动卡（宿主管拖动/位置/折叠）：`render()` 给内容，返回 `{ show/hide/toggle/collapse/refresh/destroy }` 句柄，停用时自动销毁。默认挂编辑区；`scope: "app"` 挂整窗浮层（可拖到侧栏 / 状态栏 / 窗口底部，需要支持该字段的宿主） |
 | `floatingHost` | 编辑面板容器元素：贴边 UI 挂这里，随编辑器显隐 |
 | `viewMode()` | 当前视图状态 `{ reading, focus }`（v1.8） |
@@ -452,6 +999,7 @@ await ctx.daily.open(new Date(2026, 10, 20));
 > `preventDefault` 并提供插件菜单。
 
 除 `notice`/`copy` 外的注册方法都返回 **取消函数**，停用时宿主自动调用。
+
 `statusBar()` 额外返回 `element`、`refresh()`、`update()`；滚动/定时变化需要主动刷新时用它：
 
 ```js
@@ -461,6 +1009,156 @@ const bar = ctx.ui.statusBar({
 });
 ctx.active.onScroll(() => bar.refresh());
 ```
+
+#### `input / confirm` — 单行输入与确认（v1.23）
+
+```js
+const name = await ctx.ui.input({
+  title: "重命名",
+  message: "给这篇文档起个名字",
+  value: currentName,
+  validate(value) {
+    return value.trim() ? null : "名字不能为空";
+  },
+});
+if (name === null) return; // 取消 / Esc
+
+const ok = await ctx.ui.confirm({
+  title: "删除？",
+  message: "删除后不可恢复",
+  confirmLabel: "删除",
+  danger: true,
+});
+```
+
+- `input`：校验返回非空字符串时**带着错误文案重新弹出**，已输入内容保留；取消返回 `null`。
+  支持 `password: true`（输入不回显）。
+- `confirm`：确认返回 `true`，取消 / Esc 返回 `false`；`danger` 用危险色按钮。
+- 这两个 API 用宿主弹窗，焦点、Esc、移动端键盘都由宿主处理；不要在插件里自绘同类弹窗。
+
+#### `combobox(options)` — 主题内模糊组合框（v1.24）
+
+用于插件设置或面板里的目录、文件、模板等「可手输也可从候选里选」字段。
+输入框和候选浮层都使用宿主主题，不再依赖浏览器原生 `datalist`（原生弹层配色不跟主题，
+也无法模糊搜索）。
+
+```js
+const combo = ctx.ui.combobox({
+  value: "Templates",
+  placeholder: "选择模板",
+  ariaLabel: "模板文件",
+  suggestions: ["Templates/Daily.md", "Templates/Weekly.md"], // 或 () => Promise<string[]>
+  onChange(value) { void ctx.settings.set({ template: value }); },
+});
+container.append(combo.element);
+
+combo.setValue("Templates/Daily.md"); // 程序设值，不触发 onChange
+combo.focus();
+// 插件停用会自动销毁；也可以手动 combo.destroy()
+```
+
+语义：
+
+- `suggestions` 可以是字符串数组，也可以是同步/异步函数（异步加载时先显示加载中），
+  每次打开浮层都会重新读取函数。`maxItems` 默认 80，`emptyText` 可改无结果文案。
+- 聚焦或输入时显示全部 / 过滤后的候选：连续子串优先、其次去空格的子序列、多词可任意
+  顺序；命中字符用 `<mark>` 高亮。仍可输入候选之外的路径。
+- 键盘：`↑/↓` 切换、`Enter` 采用当前项、`Esc` 只关闭候选（不关闭外层弹窗）、`Tab` 收起。
+- `delimiter`（如 `","`）用于多值字段：只匹配并替换光标所在的当前一段，其它段原样保留：
+
+```js
+const combo = ctx.ui.combobox({
+  ariaLabel: "排除目录",
+  suggestions: () => listFolders(),
+  delimiter: ",",
+});
+```
+
+- `onChange(value)` 在用户确认选择或失焦触发 `change` 时调用；`setValue()` 不触发。
+- 浮层挂到 `document.body`（带 `data-morz-overlay`），自动跟随输入框并避开视口边缘；
+  `document` / `window` 监听只在浮层打开期间挂载，输入框从 DOM 移除后不会留下监听。
+- 样式类 `.fuzzy-combo-input` / `.fuzzy-combo-menu` / `.fuzzy-combo-item` 已包含在宿主
+  CSS 中，插件不需要自带样式。
+
+#### `quickPick(options)` — 输入 + 候选列表（v1.18）
+
+用于 `:` 命令行、`:e` 文件、符号/标签选择这类「输入框 + 候选列表」场景，
+直接用宿主命令面板呈现，不需要插件自己画浮层。
+
+```js
+// 静态候选：宿主做模糊过滤（中文/拼音/英文详情都能命中）
+const handle = ctx.ui.quickPick({
+  placeholder: "选择文件",
+  initialQuery: "",              // 打开时预填
+  items: [
+    { label: "README.md", detail: "docs", icon: "file" },
+    { label: "notes/today.md", detail: "notes" },
+  ],
+  onPick(item, query) {
+    ctx.vault.open(item.label);   // query 是确认时的输入词
+  },
+  onCancel() {},
+});
+
+// 动态候选：按输入重新取（宿主去抖 ~80ms，丢弃过期响应）
+const picker = ctx.ui.quickPick({
+  placeholder: "Neovim 命令",
+  items: async query => {
+    const names = await nvim.getCommands(query); // 你自己的匹配规则
+    return names.map(name => ({ label: name, detail: "command" }));
+  },
+  onPick(item) { void nvim.exec(item.label); },
+});
+
+picker.close(); // 也可以由插件主动关闭
+```
+
+语义：
+
+- **数组**：宿主本地过滤，空查询按数组顺序展示，最多 200 项。
+- **函数**：每次输入变化调用；返回顺序就是展示顺序，宿主**不再二次过滤**——
+  适合 Neovim 的 wildmenu/自有补全规则。异步期间显示 Loading，过期响应自动丢弃。
+  第二个参数 `context.rawQuery` 是**未 trim** 的输入原文（v1.21），`e ` / `:set ` 的尾随空格保留。
+- `onPick(item, query, context?)` 在面板关闭后调用；`context.rawQuery` 同样是原文（v1.21）。
+  `onCancel` 只在 Esc / 点遮罩时触发，插件主动 `close()` 或宿主替换面板不触发。
+- `onKeydown(event)`（v1.20）：在宿主处理输入/方向键/Enter/Esc **之前**调用；
+  返回 `true` 表示插件已处理，宿主不会把该键送进输入框，也不执行默认动作。
+  IME 组合期间不调用。命令模式里的 Ctrl+F 一类键位用它接管。
+- `setValue(value)` / `getRawValue()`（v1.22）：方案 B（Neovim 持有 cmdline、面板镜像）用。
+  `setValue` 把 Neovim 侧的新文本写回输入框（光标到末尾、重新取候选），不触发 `onKeydown`；
+  `getRawValue` 返回未 trim 原文。方案 A（palette-as-editor）不需要它们。
+- `icon` 用宿主已注册的图标名（如 `file` / `search`），未知名称不显示。
+- 插件停用时面板自动关闭，不需要在 `onDispose` 里手动清理。
+- 这是「插件候选」面板，不会改变宿主命令面板本身的命令列表；插件命令仍用
+  `ctx.ui.command()` 注册。
+
+#### `matchesShortcut(event)` — 判断按键是否已被占用（v1.19）
+
+插件接管键盘前不要猜快捷键名单——问宿主即可：
+
+```js
+view.contentDOM.addEventListener("keydown", event => {
+  // 宿主已经处理过，或这个组合已被绑定（含其它插件 hotkey）：放行
+  if (event.defaultPrevented || ctx.ui.matchesShortcut(event)) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
+    event.preventDefault();
+    // 自己的逻辑
+  }
+}, true);
+
+// 也可以传字符串预先判断（大小写不敏感；Morz 记法）
+if (!ctx.ui.matchesShortcut("Mod-d")) { /* 可以安全占用 */ }
+```
+
+语义：
+
+- 覆盖：命令当前生效键（含用户改键与多键绑定）、内置备选键、其它插件的 hotkey、
+  改绑后被宿主吞掉的旧默认键、Tab 切换键（`Mod-Tab` / `Mod-1..9` / `Alt-1..9`）。
+- **显式解绑**的命令不占用（用户在设置里删掉快捷键 = 这个键让给插件）；
+  **改绑**后旧默认键仍算占用（宿主会吞掉，避免误触旧命令）。
+- 插件自己注册的 hotkey 不算占用，可以直接判断后自行处理。
+- 旧宿主没有这个 API：用 `ctx.ui.matchesShortcut?.(event) ?? false` 做能力检测，
+  同时仍然先判断 `event.defaultPrevented`。
 
 #### 文件树装饰与右键菜单（v1.8）
 
@@ -502,6 +1200,34 @@ ctx.ui.fileTreeMenu({
 - 文件夹改名/移动后 path 会变：插件需监听 `ctx.vault.on("rename")` 自己迁移映射。
 - 装饰只是视觉，不改变文件树 DOM 结构、拖拽或右键默认项；插件不要试图注入任意行 HTML。
 
+#### 侧栏搜索替换（v1.13）
+
+```ts
+ctx.ui.searchReplace({
+  // 在给定路径里精确搜索；paths 由宿主按当前芯片筛选算好（全量，不受列表 200 上限影响）
+  async search(input, { paths, signal, onProgress }) {
+    // input: { workspaceId, query, replace, caseSensitive, wholeWord, regex }
+    return { ok: true, files: [{ path, count, locked?, previews: [...] }], conflicts: 0, truncated: false };
+  },
+  async replace(input, paths, { signal, onProgress }) {
+    return { files: 2, matches: 5, skipped: 0, cancelled: false };
+  },
+  history: workspaceId => listHistory(workspaceId),   // 最近几批，最新在前
+  undoBatch: id => undoBatch(id),
+  undoFile: (id, path) => undoFile(id, path),
+  openPanel: ({ find } = {}) => openFullView(find),
+  onChange: cb => subscribe(cb),
+});
+```
+
+- 宿主渲染替换开关、替换行、计数（「将替换 X 个文件中的 Y 处」）、历史列表与
+  「在视图中打开」按钮；插件只提供能力。搜索语义由插件决定（通常复用
+  `findInFiles` + 精确匹配 + `editMany`）。
+- `previews` 只需给前几条（宿主显示第一处做对照）；`locked` 的文件会被标出来且不计入。
+- `replace` 完成后宿主会重跑搜索并刷新历史；插件应在写入成功后调用 `onChange` 通知
+  侧栏刷新（宿主只订阅一次）。
+- 插件停用 / 未激活时宿主撤掉整个替换行；`insiderLocked()` 的插件连桥都不要注册。
+
 ### `ctx.settings` — 用户配置
 
 ```js
@@ -527,7 +1253,13 @@ ctx.settings.defineSchema([
 表单控件与核心设置页共用同一套组件：
 `boolean` 勾选/开关、`text` 填空、`password` 掩码输入、`number` 数字、`select` 下拉单选、
 `radio` 分段单选、`multiselect` 多选 chip、`textarea` 多行文本。
+`text` 字段可加 `suggestions: "workspace-folders" | "workspace-files" | string[]`，宿主用
+主题内模糊组合框渲染（v1.24）：`"workspace-folders"` / `"workspace-files"` 取当前工作区的
+文件夹 / Markdown 文件，数组则作为自定义候选；`suggestionsDelimiter: ","` 让逗号分隔的
+多值字段只匹配并替换当前一段。旧宿主会忽略这两个字段，退回普通文本输入。
 `help` 会渲染成 label 旁的提示图标（悬停/聚焦显示），用来放具体解释而不是重复 label。
+`advanced: true` 的字段收进表单底部的「高级设置」折叠区（默认收起），常用项留在第一屏；
+旧宿主会忽略该字段并照常显示。
 宿主的样式统一走 `.pref-row / .pref-label / .pref-control`。
 
 **密钥字段（`type: "password"` + `secret: true`）**：值经宿主密钥后端存取，**不进设置 JSON**
@@ -649,7 +1381,7 @@ const label = ctx.i18n.t("insertDate", {
 manifest 里的名称与描述仍走 `nameI18n` / `descriptionI18n`，由宿主用
 `manifestName()` 显示；`ctx.i18n` 管的是插件运行时的命令、面板、设置和提示文案。
 
-### `ctx.markdown` — 自定义代码块渲染
+### `ctx.markdown` — 自定义代码块渲染与宿主渲染
 
 ```js
 const off = ctx.markdown.codeBlock("chart", async (source, el) => {
@@ -665,6 +1397,85 @@ const off = ctx.markdown.codeBlock("chart", async (source, el) => {
 - 想输出 HTML（而不是纯文本）时，记得自己转义来自文档的内容。
 - 这是 SDK 支持的"文档内 widget"形态；不要注册 CodeMirror 行内 Widget 或修改编辑器渲染模型。
 - `handler(source, el, meta)` 的 `meta.mode` 为 `"editor"` / `"export"`：导出（HTML/PDF/DOCX）时不要渲染交互控件。
+
+**`ctx.markdown.renderCode(source, lang, opts?)` — 复用宿主代码块（v1.29）**
+
+在 `codeBlock` handler 里渲染内层代码块（例如 tab 插件里的 ```js / ```rust 片段）时，
+不要再自造高亮器/行号 CSS：直接调用宿主组件，得到与正文统一的 DOM 和主题配色。
+
+```js
+ctx.markdown.codeBlock("tab", async (source, el, meta) => {
+  // source 里已经切好的独立代码片段；这里的简例直接把整段当代码渲染
+  const code = await ctx.markdown.renderCode(source, "rust", { mode: meta?.mode });
+  el.append(code);
+});
+```
+
+- `opts.mode`：`"editor"`（默认，带语言徽标 / 行号开关 / 换行 / 复制按钮，响应主题变量）或
+  `"export"`（静态 `<pre class="md-fences cm-s-inner">`，无复制按钮，与正文导出一致）。
+- 返回值是 `HTMLElement | Promise<HTMLElement>`（语言解析器可能懒加载），请 `await`。
+- 未知语言 / 渲染失败会回退为纯文本代码块，不抛错；代码内容由宿主转义。
+- 旧宿主没有此方法：`if (ctx.markdown.renderCode) ... else ...` 回退到自造渲染器。
+
+**`ctx.markdown.render(markdown, opts?)` — 渲染 Markdown 片段（v1.29）**
+
+任意 Markdown 片段（标题、列表、表格、引用、代码块）交给宿主管线渲染，返回根节点：
+
+```js
+const panel = await ctx.markdown.render("## 示例\n\n```python\nprint('hi')\n```", {
+  mode: "editor",
+  basePath: ctx.active.path() ?? "",
+});
+el.append(panel);
+```
+
+- `opts.mode`：`"editor"`（默认，代码块复用宿主组件）或 `"export"`（静态导出 DOM）。
+- `opts.basePath`：相对链接 / wiki 链接的基准路径；缺省用当前文档路径。
+- 返回值是 `HTMLElement | Promise<HTMLElement>`，请 `await`；旧宿主 feature-detect 后回退。
+
+**`ctx.markdown.toMarkdown(html, opts?)` — HTML → Markdown（v1.29）**
+
+格式导入类插件（印象笔记导出 HTML、网页剪藏等）可以直接复用宿主的清洗与转换规则，不必自带
+DOMPurify / Turndown：
+
+```js
+const markdown = ctx.markdown.toMarkdown(html, { article: false });
+```
+
+- 返回 Markdown 字符串（同步），复用宿主的表格 / 删除线 / 代码块 / 公式 / Callout 等规则；
+  脚本与危险内容先经 DOMPurify 清洗。
+- `opts.article` 默认 `true`：按网页文章整理（标题从 h2 起算、平台懒加载图与代码工具条清理）；
+  传 `false` 保留原始标题层级与 DOM 结构，适合单篇笔记导出与导入适配器。
+- 不写盘：`data:image` 等内嵌图片原样留在 Markdown 中；需要落盘时插件可用 `ctx.vault.writeBlob`
+  自行保存为附件，再把链接替换成工作区相对路径。
+- 旧宿主没有此方法：`if (ctx.markdown.toMarkdown) ... else ...` 回退到自造转换器。
+
+**`ctx.markdown.toMarkdownAsync(source, opts?)` — 流式 HTML → Markdown（v1.29）**
+
+适合大体积单文件 HTML（例如带大量 base64 图片的笔记导出）：解析在 Worker 中逐块进行，
+主线程不读整份字符串、不建整棵 DOM；内嵌图片边解析边解码成字节返回。
+
+```js
+const result = await ctx.markdown.toMarkdownAsync(fileOrHtmlBlob, {
+  extractImages: true, // 默认 true
+  article: false,      // 保留笔记导出原始标题层级
+});
+// result.markdown 里图片是 morz-import-image-1 之类占位符；
+// result.images[i] = { placeholder, name, mime, bytes }
+for (const image of result.images) {
+  const path = `assets/${image.name}`;
+  await ctx.vault.writeBlob?.(path, new Blob([image.bytes], { type: image.mime }));
+  result.markdown = result.markdown.replaceAll(image.placeholder, path);
+}
+```
+
+- `source`：HTML 字符串或 `Blob` / `File`；`opts.article` 默认 `true`（与同步版一致），
+  传 `false` 保留原始标题层级。
+- `opts.extractImages` 默认 `true`：`data:image` 解码进 `images` 并替换成占位符；
+  传 `false` 时保持 data URL 内嵌、`images` 为空。
+- 返回 `{ markdown, images, kind }`：`kind` 为 `"note"` 或 `"article"`。
+- 不写盘：附件文件名给好了，写进哪个目录由插件决定。
+- 旧宿主没有此方法：`if (ctx.markdown.toMarkdownAsync) ... else ...` 回退同步版。
 
 **`ctx.markdown.diagramControls(host)` — 图表工具栏**
 
@@ -865,6 +1676,11 @@ const editor = ctx.editor.create({
 正文",
   editable: true,             // false = 只读展示
   variant: "inline",          // inline（面板/卡片）| focus（全屏）
+  mode: "source",             // v1.23：live（默认）| source（原始 Markdown）
+  onKeydown(event) {          // v1.23：window capture，返回 true 消费该键
+    if (event.key === "F2") return true;
+    return false;
+  },
   onChange(value) { /* 插件自己决定怎么存 */ },
 });
 editor.getValue();
@@ -872,6 +1688,11 @@ editor.setValue("新内容");
 editor.focus();
 editor.reparent(otherContainer);
 editor.setEditable(false);
+editor.setMode("live");
+editor.getCursor();           // { line, ch, pos }，line 1-based
+editor.getSelection();        // { from, to, text, empty }
+editor.setSelection(10, 14);
+editor.getLine();             // 光标所在行；getLine(3) 取第 3 行
 editor.destroy();
 ```
 
@@ -881,6 +1702,11 @@ editor.destroy();
 - 性能契约：每个实例≈一个轻编辑器（首帧数 ms、内存与一个 CM 实例同量级）。列表里
   不要给每一行都建一个；一屏几十个条目请用 `renderMarkdown` 静态渲染，编辑时再建实例。
 - 只读列表用 `editable: false`，比每行一个编辑器便宜得多。
+- `mode: "source"` 关掉内联预览/块级 widget，只留 Markdown 语法高亮；配合
+  `ctx.ui.floating` 可以由插件自己组合出 `q:` 一类悬浮源码窗口，宿主不额外提供
+  `openFloatingDocument`。
+- `onKeydown` 在 window capture 阶段触发，能先于宿主快捷键接管按键（`event.defaultPrevented`
+  此时还是 false）；IME 组合期间不调用。
 
 ### `ctx.manifest` — 只读清单
 
@@ -912,6 +1738,8 @@ editor.destroy();
 - 编辑器直控（`ctx.editor.view / registerExtension / runCommand / cm`，v1.2）：
   CodeMirror 6 官方 API；高层需求优先用 `ctx.active` / `highlight()`
 - 插件服务（`ctx.services`）：按 id 获取内置插件能力，提供方停用自动失效
+- 统一 AI 接口（`ctx.ai`，v1.28，需 `ai` 权限）：复用 AI 助手已配置的 provider/密钥，
+  可流式补全或托管插件自己的工具循环；插件自带提示词与工具
 - 插件私有存储（`ctx.storage`）与按文档分组
 - 生命周期清理（`ctx.lifecycle`）、插件内事件（`ctx.events`）、防抖/节流
 - vault 读写、元数据查询、编辑器文本插入/替换、滚动进度
@@ -994,15 +1822,16 @@ editor.destroy();
 ```
 为 Morz 写一个插件，产出两个文件：
 
-1) manifest.json，字段：id / name / nameI18n / version / description / descriptionI18n / category / sdk:1 / permissions
+1) manifest.json，字段：id / name / nameI18n / version / description / descriptionI18n / category / icon（可选） / sdk:1 / permissions
    name 与 description 写英文规范名；nameI18n 和 descriptionI18n 必须包含 zh：
    { "name": "My plugin", "nameI18n": { "zh": "我的插件" }, "description": "...", "descriptionI18n": { "zh": "..." } }
    category 只能取 editing / navigation / data / files / visualization / ai / appearance / integration / fun / other 之一，单值
-   permissions 只能取 "vault:read" | "vault:write" | "workspace" | "editor:insert" | "editor:highlight" | "editor:direct" | "views" | "settings" | "http"
+   permissions 只能取 "vault:read" | "vault:write" | "workspace" | "editor:insert" | "editor:highlight" | "editor:direct" | "editor:word-segmenter" | "views" | "settings" | "http" | "tools" | "ai"
 
 2) main.js，格式严格为：
    module.exports = { async activate(ctx) { ... } }
-   只能使用 ctx.vault / ctx.active / ctx.meta / ctx.ui / ctx.settings / ctx.theme / ctx.editor / ctx.i18n
+   只能使用 ctx.vault / ctx.active / ctx.meta / ctx.ui / ctx.settings / ctx.theme / ctx.editor / ctx.i18n（AI 功能用 ctx.ai，先声明 "ai" 权限）
+   使用 ctx.ai 前先 feature-detect 并调用 status()；插件自己提供 system prompt、messages 与 tools，不要假设宿主会注入 AI 助手记忆/库工具
    所有用户可见文案必须 en + zh 成对：ctx.i18n.t("key", { en: "English", zh: "中文" })
    缺少中文视为未完成；不要在模块顶层缓存语言或写死单语字符串
    禁止：window.app、DOM 覆盖层、同步长循环；不要用 view.dispatch 改渲染结构（自负区）
@@ -1041,3 +1870,23 @@ Compat 层只覆盖一部分常用 API（L1/L2 的一部分），**L3/L4 不保�
 workspace 布局都不能依赖。迁移的最终产物必须是用 `ctx` 重写的 Native SDK 插件；
 兼容层只是帮你把旧代码先跑起来、对照行为。具体流程见
 [[PLUGIN-DEVELOPMENT#从 Obsidian 插件迁移|插件开发 › 从 Obsidian 插件迁移]]。
+
+---
+
+## 外部工具（v0.1，宿主 0.3.15 起）
+
+宿主提供 `ctx.tools`：工具目录由宿主维护（Neovim / pandoc 等），插件按 id 取用，
+下载、校验、执行全在宿主；插件拿到 `run()`（一次性命令）与 `spawn()`（长驻双向 stdio），
+不拿可执行路径、URL 或 env。清单形态与 `http` + `network` 同构：
+
+```json
+{ "permissions": ["tools"], "tools": ["neovim"] }
+```
+
+- `ctx.tools` 是**可选字段**：旧宿主与 Web/Android 上为 `undefined`，必须 feature-detect。
+- **v1.14 已落 `ctx.editor.onViewChange`**（需要 `editor:direct`）：订阅时先回调一次
+  当前视图，之后分屏聚焦 / 标签切换 / 文档替换再回调；旧宿主没有该事件时只有首次回调。
+  `ctx.tools` 宿主侧已实现（目录当前是 Neovim 0.12.7）。
+- 完整契约（API、错误码、审核要求、禁止事项）：[PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)
+- 内部设计与发布流程：仓库 `docs/plans/host-tools-runtime.md`
+- 可以按契约开发并发布市场；`minAppVersion` 写 0.3.15 或更高。
