@@ -32,11 +32,15 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 - 禁止 Node / Electron（`fs`、`path`、`child_process`、`electron.remote`）。
 - 禁止插件自带或下载可执行二进制；外部程序只能用宿主目录里的 `ctx.tools`（0.3.15 起可用），
   并在 manifest 的 `tools` 里声明 id。契约见
-  [PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)。
+  [PLUGIN-TOOLS-CONTRACT.md](docs/PLUGIN-TOOLS-CONTRACT.md)。
 - 禁止全屏/覆盖性 DOM；禁止同步阻塞超过一帧（>16ms）。
 - 所有注册由宿主自动回收；插件自建 DOM、外部监听、定时器用
   `ctx.lifecycle.add` / `ctx.onDispose` 清理。
 - 异步错误自己 `catch`，用 `ctx.ui.notice(..., { kind: "error" })` 告诉用户。
+- **界面像 Morz**：主区域视图由宿主画 41px 标题栏，不要在 `render` 里再画；操作放
+  `ViewSpec.toolbar` 并复用 `.toolbar-button`；`headerless` 自绘顶部栏也必须 41px
+  （`var(--mz-chrome-height, 41px)`）。颜色用 `--ui-*`，圆角/控件/字号用 `--mz-*`，
+  不写死颜色或 5/7/9/10px 圆角、.5px 字号。
 
 ## 3. 输出契约
 
@@ -72,7 +76,7 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 权限按最小集取：
 
 `vault:read` · `vault:write` · `workspace` · `editor:insert` · `editor:highlight` ·
-`editor:direct` · `views` · `settings` · `http`
+`editor:direct` · `editor:word-segmenter` · `views` · `settings` · `http` · `tools` · `ai`
 
 ### main.js
 
@@ -108,20 +112,29 @@ module.exports = {
 | 通知 / 剪贴板 | `ctx.ui.notice/copy` |
 | 阅读 / 专注模式 | `ctx.ui.viewMode/setViewMode/onViewModeChange` |
 | 右键菜单 / 文件树菜单 | `ctx.ui.menu/fileTreeMenu` |
+| 拖放目标 / 发起拖拽 | `ctx.ui.dropTarget(el, { onDrop })` 接收 tree/files/text；`ctx.ui.startDrag(pointerEvent, payload, opts)`（v1.30，三端统一） |
 | 设置表单 | `ctx.settings.defineSchema/get/set/onChange` |
 | 运行状态 / 缓存 | `ctx.storage`（默认只本机；跨设备进度用 `ctx.storage.scope("progress", { sync: true })`） |
-| 代码块渲染 | `ctx.markdown.codeBlock` |
+| 代码块渲染 | `ctx.markdown.codeBlock`；内层代码块复用宿主用 `ctx.markdown.renderCode` / 整段 Markdown 用 `ctx.markdown.render`（v1.29） |
+| 自定义嵌入（`![[file.ext]]`） | `ctx.markdown.embed([".canvas"], (el, ctx) => …)`（v1.30；ctx.mode 区分 editor/reading/export） |
+| HTML → Markdown | 小片段用 `ctx.markdown.toMarkdown(html, opts)`；大文件 / 内嵌图片用 `ctx.markdown.toMarkdownAsync(source, opts)`（v1.29，返回 `{ markdown, images, kind }`） |
 | 只读高亮 | `ctx.editor.highlight` |
 | 装饰 / keymap / CM6 扩展 | `ctx.editor.registerExtension`（`editor:direct`） |
+| 接收 `morz://plugin/<id>` 外部链接 | `ctx.links.on(cb)`（v1.27；旧宿主为 `undefined`） |
+| 复用 AI 助手已配置的模型/密钥 | `ctx.ai.status()/complete()/run()`（v1.28，需 `permissions: ["ai"]`；插件自带提示词与 tools，`ctx.ai.tools()` + `hostTools` 可复用宿主只读工具） |
 | 复用内置格式命令 | `ctx.editor.runCommand` |
-| 主区域自定义视图 | `ctx.views.register` |
+| 主区域自定义视图 | `ctx.views.register`（v1.30 支持 `accepts` 文件类型路由 / `file` / `beforeClose` / `keymap`） |
+| 文件读写事务 / 链接 / 媒体 URL | `ctx.vault.process / mkdir / uniquePath / resolveLink / resourceUrl`（v1.30） |
+| 公式 / Mermaid / PDF 渲染 | `ctx.render.math / diagram / pdf`（v1.30，复用宿主库） |
 | 打开文档 | `ctx.openFile` |
 | 网络请求 | `ctx.http.request/json`（REST/JSON 文本；`responseType:"bytes"` 可下载二进制资产） |
 | 图表工具栏 | `ctx.markdown.diagramControls(host)`（复用 mermaid 的缩放/全屏，别自造） |
 | 每日笔记 | `ctx.daily` |
 | 图床上传器 | `ctx.images.registerUploader` |
+| 图片压缩 / 缩放 | `ctx.images.compress(blob, { type, quality, maxEdge })` |
 | 定时器 / 防抖 / 节流 | `ctx.timers` |
-| 主题变量 / 暗色判断 | `ctx.theme` |
+| 主题变量 / 暗色判断 | `ctx.theme`（v1.30 起可用 Obsidian 变量别名 `--background-primary` 等） |
+| 平台限制 | manifest `platforms: ["desktop"]` 或 `isDesktopOnly: true`（v1.30；不兼容平台拒绝加载） |
 | 插件界面多语言 | `ctx.i18n.t(key, { en, zh })` / `ctx.i18n.language()`（自带译文，宿主只做回退） |
 
 ## 5. Obsidian → Morz 映射

@@ -135,6 +135,20 @@ manifest 可选字段：`id` / `name` / `nameEn` / `version` / `author` / `descr
 --ui-accent / --ui-border`——它们全部回落到核心变量（`var(--bg-color, #fff)` 等）。
 所以**改核心变量 = 整个应用换肤**；派生变量只在你想单独控制界面层时才需要覆盖。
 
+### 界面结构 token（`--mz-*`，不要覆盖）
+
+宿主在 `src/styles/design-language.css` 定义了一组与主题无关的结构 token：圆角
+`--mz-radius-*`、控件高度 `--mz-control-*` / `--mz-touch`、图标 `--mz-icon-*`、字号
+`--mz-font-*`、间距 `--mz-space-*`、层级 `--mz-z-*`、动效 `--mz-motion-*`，以及壳标题行
+高度 `--mz-chrome-height: 41px`（标题栏、左右栏头、编辑工具栏、插件视图标题栏）。
+
+- 这些 token 同时被宿主 chrome 与插件界面使用；**主题不要覆盖它们**，否则控件与插件会一起错位。
+- 交互底色与焦点环（`--mz-hover-bg` / `--mz-active-bg` / `--mz-selected-bg` / `--mz-focus-ring`）
+  由 `--ui-text` / `--ui-accent` 自动派生，改核心颜色即可自动适配明暗主题。
+- 需要调整语义色时覆盖 `--ui-danger` / `--ui-success` / `--ui-warning`，
+  `--mz-danger/success/warning` 会跟随。
+- 插件样式读取同一组 token（见 PLUGIN-SDK「插件界面与样式契约」），主题不需要为插件单独适配。
+
 ### 正文层扩展变量（都带默认值，按需覆盖）
 
 | 变量 | 影响 |

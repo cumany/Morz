@@ -3,7 +3,7 @@ aliases:
   - 插件 SDK
 ---
 
-# Morz 插件 SDK（能力集 v1.29）
+# Morz 插件 SDK（能力集 v1.30）
 
 写一个 Morz 插件只需要两个文件：`manifest.json` + `main.js`。
 不需要构建工具，不需要打包，不需要 Node。
@@ -11,6 +11,37 @@ aliases:
 > **发布时的 `minAppVersion` 写核心版本（0.3.x），不是免费线展示的 0.1.x**：
 > 免费版客户端内部也用核心版本做兼容检查，写 `0.1.x` 会让老核心误判为兼容。
 > 取你实际测试通过的最低 `0.3.x`，对应本页能力说明里的「宿主 0.3.x+」。
+
+v1.30 增量（宿主 0.3.21+）：
+- **自定义文件类型视图**：`ctx.views.register({ accepts: [".canvas", ".board.md"], ... })` 让插件接管
+  任意后缀。宿主把声明后缀纳入工作区扫描与文件树显示，点击/`ctx.openFile` 路由到视图；
+  按 `file` 自动多实例去重，最长后缀优先（`.excalidraw.md` 胜过 `.md`），同后缀后注册优先。
+  `render(container, view)` 收到 `view.file` 与 `view.setTitle()`；支持 `beforeClose` 关闭守卫、
+  异步清理、`keymap` 视图级快捷键，以及 `ctx.views.list / setTitle / close(id, …)`。
+- **`ctx.vault` 通用文件能力**：`process(path, fn)`（按路径串行读-改-写）、`mkdir`、
+  `uniquePath`、`resolveLink`、`resourceUrl`（宿主缓存 blob URL 并在文件变化时释放）、
+  `decodeDrag(dataTransfer)`；`writeBlob` 返回 `FileInfo`，`exists/create/write` 支持 `workspaceId`。
+  写操作后事件/树刷新保持一致。
+- **内嵌编辑器**：`ctx.editor.create` 新增 `basePath`（解析相对图片/链接）、`onFocus` / `onBlur`。
+- **`ctx.render` 宿主渲染服务**：`math(tex, { display?, kind? })`、`diagram(source, { language? })`
+  返回清洗后的 HTML / 独立主题 SVG、`pdf()` 返回配置好 worker/CMap 的 PDF.js 入口。
+- **`ctx.markdown.render`** 补齐插件代码块 / 公式 / Mermaid 后处理（与导出管线一致）。
+- **UI 与设置**：`ctx.ui.command` 支持 `enabled` / `visible` 条件命令；`ctx.ui.revealInFileTree`；
+  `SettingField` 支持 `group` 分组标题与 `disabledWhen` 条件禁用。
+- **界面一致性**：插件视图标题栏统一 41px（`--mz-chrome-height`），与顶部标题栏、左右栏头、
+  编辑工具栏对齐；`ViewSpec.toolbar` 复用编辑工具栏组件，`headerless` 自绘顶部栏也必须 41px。
+  见「插件界面与样式契约」。
+- **主题变量别名**：主题应用后自动注入 Obsidian 风格的 CSS 变量（`--background-primary`、
+  `--text-normal`、`--interactive-accent`、`--radius-m`、`--size-4-4` 等），插件样式与主题可直接
+  使用；零优先级注入，主题自己定义的同名变量优先。`ctx.theme.variable()` 也能读到。
+- **平台字段**：manifest 支持 `platforms: ["desktop" | "web" | "android"]`（兼容
+  `isDesktopOnly: true`）。不兼容当前平台的插件在安装/启用时被拒绝并给出原因，插件页显示平台徽章。
+- **自定义嵌入钩子**：`ctx.markdown.embed([".canvas", ".board"], (el, context) => …)` 接管
+  `![[file.ext]]` 嵌入，最长的后缀优先；实时预览、阅读与导出共用，`context.mode` 区分场景。
+- **统一拖放接口**：`ctx.ui.dropTarget(element, { accepts, onDragEnter/Over/Leave/Drop })` 在
+  浏览器、Android 与桌面壳接收文件树条目（`tree`）、系统文件（`files`）与文本（`text`）；
+  `ctx.ui.startDrag(pointerEvent, payload, options?)` 发起指针拖拽，可落到插件投放区、
+  编辑器或文件树（`vault:write`），不依赖 WebView2 的 HTML5 DnD。
 
 v1.29 增量（宿主 0.3.20+）：
 - **`ctx.markdown.renderCode(source, lang, opts?)`**：在 `codeBlock` handler 内部复用
@@ -314,11 +345,16 @@ module.exports = {
 |---|---|
 | `list(options?)` | 列出所有 Markdown 文档 `FileInfo[]`；传 `{ workspaceId }` 按 id 取库 |
 | `attachments(options?)` | 列出非 Markdown 文件（图片 / docx 等附件）`FileInfo[]`，附小写 `ext`；`options.workspaceId` 可指定工作区。可见集合由工作区后端决定（文件夹含图片+docx，Android 只有图片；PDF 与隐藏目录不在列）；懒加载桌面工作区会触发全盘扫描，不要频繁调用 |
-| `read(path, options?)` / `write(path, text)` | 读 / 写全文；`read` 可传 `{ workspaceId }`。打开中的文档（含后台标签）优先读写实时缓冲：`read` 返回未保存编辑，`write` 同步缓冲并立即保存，未打开才直接读写磁盘 |
-| `create(path, text?)` | 不存在则创建 |
-| `exists(path)` / `rename(from,to)` / `remove(path)` / `trash?(path)` | 存在性 / 重命名 / 永久删除 / 移到回收站（宿主支持时） |
+| `read(path, options?)` / `write(path, text, options?)` | 读 / 写全文；可传 `{ workspaceId }`。打开中的文档（含后台标签）优先读写实时缓冲：`read` 返回未保存编辑，`write` 同步缓冲并立即保存，未打开才直接读写磁盘 |
+| `process(path, fn, options?)` | （v1.30）按 `(workspaceId, path)` 串行的读-改-写：`fn(current)` 返回字符串则写回并保存，返回 null/undefined 不写；返回最终内容。写回需要 `vault:write` |
+| `create(path, text?, options?)` | 不存在则创建（v1.30 支持 `{ workspaceId }`） |
+| `mkdir(path, options?)` / `uniquePath(folder, name, options?)` | （v1.30）创建工作文件夹 / 生成不冲突路径（按 ` 2` / ` 3` 递增，保留给定扩展名，不强制 `.md`） |
+| `exists(path, options?)` / `rename(from,to)` / `remove(path)` / `trash?(path)` | 存在性（v1.30 支持 `{ workspaceId }`）/ 重命名 / 永久删除 / 移到回收站（宿主支持时） |
+| `resolveLink(ref, { source?, workspaceId? })` | （v1.30）解析 `[[短名]]` / 相对路径 / 库根路径为库内真实路径；包含已扫描的插件文件类型，解析不到返回 null |
+| `resourceUrl(path, { workspaceId? })` | （v1.30）返回可用于 `<img>/<video>/<iframe>` 的 URL；宿主按 mtime/size 缓存并在变化时释放旧 blob URL，插件不要自行 revoke |
+| `decodeDrag(dataTransfer)` | （v1.30）解析文件树内部拖拽（`application/x-morz-item`），返回 `{ path, name, isFolder, kind }[]` |
 | `stat(path, options?)` | 文件状态 `{ mtime, size, readonly?, locked? }`；不存在返回 null。`readonly` 含内置只读与打开中的 frontmatter 锁定；`locked` 只对打开中的文档为 true（v1.20/v1.21） |
-| `readBlob(path, options?)` / `writeBlob(path, blob)` | 图片等二进制；`readBlob` 可传 `{ workspaceId }` 指定工作区（v1.26）；桌面文件夹工作区返回的 Blob 会按扩展名带 MIME |
+| `readBlob(path, options?)` / `writeBlob(path, blob, options?)` | 图片等二进制；可传 `{ workspaceId }`（v1.26）；桌面文件夹工作区返回的 Blob 会按扩展名带 MIME；`writeBlob` 自 v1.30 返回 `FileInfo` |
 | `setFrontmatter(path, key, value)` | 改 frontmatter 顶层标量（`undefined` 删除）；打开中的文档会同步编辑器缓冲。数组/嵌套/块标量不支持，会抛错 |
 | `on("create" \| "modify" \| "delete" \| "rename", cb)` | 文件事件，返回取消函数 |
 | `search(query, { limit?, caseSensitive?, folder? })` | 全文搜索，返回命中与片段 |
@@ -823,14 +859,14 @@ OpenAI 兼容地址、模型、密钥、温度）统一暴露给插件。插件�
 拿到 Key 原文；请求由宿主发出，密钥只在宿主侧使用。
 
 需要 `permissions: ["ai"]`（manifest 不写 `permissions` 时视为全部允许）；旧宿主
-没有该能力时 `ctx.ai` 为 `undefined`，使用前先判断。AI 助手插件停用时
+必须显式声明 `permissions: ["ai"]`（省略或留空不会授权）。通过 `ctx.ai` 和 `ctx.services.get("morz.ai")` 使用 PKMer 时，每个任务都需要用户确认；调用方由宿主绑定，用量仅在本机保留最近 50 条请求记录。没有该能力时 `ctx.ai` 为 `undefined`，使用前先判断。AI 助手插件停用时
 `status()` 返回 `state: "disabled"`，`complete()/run()` 会拒绝；未配置 provider
 时返回 `state: "unconfigured"` 并给出可行动提示。
 
 | 方法 | 说明 |
 |---|---|
 | `status()` | 返回 `{ available, state, provider?, label?, model?, message? }`；`state` 为 `"ready" \| "disabled" \| "unconfigured"` |
-| `tools()` | 返回宿主内置、可直接复用的只读工具元信息 `AiToolInfo[]`：`search_notes` / `read_note` / `list_notes` / `get_note_meta` / `get_active_note` / `get_vault_stats`（name、description、parameters、source: "host"） |
+| `tools()` | 返回宿主内置、可直接复用的只读工具元信息 `AiToolInfo[]`：`search_notes` / `read_note` / `list_notes` / `query_tasks` / `get_note_meta` / `get_active_note` / `get_vault_stats`（name、description、parameters、source: "host"） |
 | `complete(request)` | 发一轮 chat/completions（支持 system、多轮 messages、流式回调、`tools` 原始声明）；返回 `{ text, toolCalls, usage?, finishReason?, toolsUnsupported? }`，**不执行** toolCalls |
 | `run(request)` | 宿主托管工具循环：插件提供 `tools`（含 `execute`）、可选 `hostTools` 名单与自己的 system prompt；宿主负责请求模型、执行工具、回传 tool 结果、循环保护与步数上限，返回最终文本、完整 messages、toolCalls 记录与累计 usage |
 
@@ -876,10 +912,10 @@ ctx.ui.notice(result.text, { kind: "info" });
 ```
 
 宿主内置工具清单可用 `ctx.ai.tools()` 查询（返回 name / description / parameters / source）；
-目前只有只读工具：`search_notes`、`read_note`、`list_notes`、`get_note_meta`、
+目前只有只读工具：`search_notes`、`read_note`、`list_notes`、`query_tasks`、`get_note_meta`、
 `get_active_note`、`get_vault_stats`。插件自己的工具与 `hostTools` 在 `run()` 中合并发送，
 同名冲突或未知 hostTools 名称会报错；执行结果里的 `toolCalls[].source` 标明来源。
-内置写工具（create/append/replace）、AI 记忆与 `ask_user` 不暴露给插件：要写笔记请
+内置写工具（create/append/edit/replace/rename/列表转任务）、AI 记忆与 `ask_user` 不暴露给插件：要写笔记请
 在自己的工具里调用 `ctx.vault` / `ctx.active` 并自行处理审批与冲突。
 
 语义与边界：
@@ -968,7 +1004,7 @@ await ctx.daily.open(new Date(2026, 10, 20));
 
 | 方法 | 说明 |
 |---|---|
-| `command({ id, name, hotkey?, run })` | 注册命令 |
+| `command({ id, name, hotkey?, enabled?, visible?, run })` | 注册命令；`enabled()` 返回 false 时命令面板隐藏且热键/执行被拒绝，`visible()` 只控制命令面板显示（v1.30） |
 | `panel({ id, name, icon, render })` | 右侧栏面板。**默认不显示**（UI 克制）：用户在右栏空白处右键勾选后才挂载，勾选状态随布局持久化。自动附带一个打开命令 |
 | `openPanel(id)` | 打开本插件注册的面板（状态栏条目点击、命令跳转） |
 | `statusBar({ id?, text, title?, onClick? })` | 状态栏条目，返回可刷新句柄。**默认显示**，用户可在状态栏右键「插件状态项」逐个隐藏；同一插件注册多个状态项时务必声明稳定的 `id`，显隐按它记忆 |
@@ -989,6 +1025,9 @@ await ctx.daily.open(new Date(2026, 10, 20));
 | `setViewMode({ reading?, focus? })` | 进入/退出阅读或专注模式；只改这两个宿主状态（v1.8） |
 | `onViewModeChange(cb)` | 订阅阅读/专注变化，宿主快捷键、菜单和插件调用都会触发；返回取消函数（v1.8） |
 | `copy(text)` | 写剪贴板 |
+| `revealInFileTree(path, { workspaceId? }?)` | （v1.30）在原生文件树中展开并定位文件；文件不在当前工作区时可指定 `workspaceId`，返回是否受理 |
+| `dropTarget(element, options)` | （v1.30）把 DOM 元素注册为插件投放目标，统一接收文件树条目 / 系统文件 / 文本；桌面原生拖放与文件树指针拖拽也按坐标路由进来。返回取消函数 |
+| `startDrag(pointerEvent, payload, options?)` | （v1.30）用指针事件发起宿主管理的拖拽（`tree` / `text`），可落到插件投放目标、编辑器（插入文本/链接）或文件树（复制/移动）；`tree` 载荷需要 `vault:write` |
 
 > 兼容旧工具栏插件：`ctx.editor.runCommand("view.readingMode")` / `"view.focus"`
 > 会转给宿主对应的视图命令（声明 `views` 或 `editor:insert` 任一即可），不需要改代码；
@@ -999,6 +1038,76 @@ await ctx.daily.open(new Date(2026, 10, 20));
 > `preventDefault` 并提供插件菜单。
 
 除 `notice`/`copy` 外的注册方法都返回 **取消函数**，停用时宿主自动调用。
+
+#### `dropTarget / startDrag` — 统一拖放（v1.30）
+
+插件视图（画布 / 看板 / 白板等）在三个平台都接收三类拖入：文件树条目、系统拖入的文件、文本。
+`ctx.ui.dropTarget(element, options)` 注册投放区，返回取消函数（停用插件自动注销）：
+
+```js
+const off = ctx.ui.dropTarget(canvasEl, {
+  accepts: ["tree", "files", "text"],           // 缺省全部；不接受时交还宿主默认落点
+  onDragOver(event) {
+    event.dropEffect = event.ctrlKey ? "copy" : "move";
+  },
+  onDragLeave() { canvasEl.classList.remove("is-drop"); },
+  async onDrop(event) {
+    if (event.payload.kind === "tree") {
+      // 文件树条目：结构同 ctx.vault.decodeDrag
+      for (const item of event.payload.items) addCardFromVault(item.path, { x: event.x, y: event.y });
+    } else if (event.payload.kind === "files") {
+      // 系统文件：浏览器端来自 File，桌面端来自原生拖放的绝对路径
+      for (const file of event.payload.files) {
+        const blob = await file.read();            // Promise<Blob>
+        const f = await file.file();               // Promise<File>（带文件名与 MIME）
+        const path = file.path;                    // 桌面端绝对路径；浏览器端 undefined
+        await addImageCard(f, { path, name: file.name });
+      }
+    } else {
+      addTextCard(event.payload.text, { x: event.x, y: event.y });
+    }
+  },
+});
+```
+
+事件字段：`payload`、`x/y`（视口 CSS 像素，同 `clientX/clientY`）、修饰键
+`ctrlKey/metaKey/shiftKey/altKey`、可写的 `dropEffect`（`copy` / `move` / `link` / `none`，默认 `copy`）
+和 `preventDefault()`。`onDrop` 可以返回 Promise，错误由宿主隔离。
+
+载荷：
+
+| `payload.kind` | 字段 | 说明 |
+|---|---|---|
+| `tree` | `items: { path, name, isFolder, kind }[]` | 文件树内部条目；浏览器 over 阶段也能通过宿主拖拽会话拿到完整条目 |
+| `files` | `files: DropFile[]` | 外部文件；每项含 `name`、`path?`（桌面绝对路径）、`isDirectory?`、`type?`、`size?`、`read(): Promise<Blob>`、`file(): Promise<File>`。浏览器端文件名/内容通常只在 drop 阶段可读（HTML5 DnD 限制） |
+| `text` | `text`、`html?` | 浏览器端文本/HTML 拖入；桌面壳原生拖放只提供文件路径 |
+
+- 浏览器/PWA/Android：使用 DOM 拖放；命中投放区时宿主阻止默认行为，并且不再执行宿主自己的
+  文件导入、分屏或插链接落点。
+- Tauri 桌面壳：`dragDropEnabled` 会拦截 WebView2 的 HTML5 拖放，宿主改为把原生
+  `onDragDropEvent` 的路径与坐标按 `elementFromPoint` 路由到投放区，`read()` / `file()`
+  由宿主读盘；文件树拖拽（指针实现）同样按坐标路由。因此同一份插件代码在桌面端也能用。
+- 只需要读取经典 `DataTransfer` 的旧写法仍可用 `ctx.vault.decodeDrag(dataTransfer)`。
+
+`ctx.ui.startDrag(pointerEvent, payload, options?)` 让插件发起拖拽（例如从画布卡片拖到编辑器或文件树）：
+
+```js
+sourceEl.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  ctx.ui.startDrag(event, {
+    kind: "text", text: "[[笔记]]",               // 或 { kind: "tree", items: [/* VaultDragItem */] }
+  }, {
+    label: "笔记",                                // 跟随指针的 ghost 文案
+    effect: "copy",                               // file-tree 落点：copy 复制（默认）/ move 移动
+    onEnd: ({ dropped, target, dropEffect }) => { /* target: "plugin" | "editor" | "file-tree" | null */ },
+  });
+});
+```
+
+- 用指针事件实现，桌面壳与浏览器一致；落点优先级：注册的 `dropTarget` → 编辑器
+  （文本插入光标处；`tree` 条目插入链接或按边缘分屏）→ 文件树（目录行复制/移动，`tree` 载荷）。
+- 不发起系统级拖出（拖到其他应用）；浏览器里的外部拖出仍可由插件自己监听 `dragstart`。
+- `startDrag` 的 `tree` 载荷会在宿主移动/复制文件，需要插件声明 `vault:write` 权限。
 
 `statusBar()` 额外返回 `element`、`refresh()`、`update()`；滚动/定时变化需要主动刷新时用它：
 
@@ -1258,6 +1367,8 @@ ctx.settings.defineSchema([
 文件夹 / Markdown 文件，数组则作为自定义候选；`suggestionsDelimiter: ","` 让逗号分隔的
 多值字段只匹配并替换当前一段。旧宿主会忽略这两个字段，退回普通文本输入。
 `help` 会渲染成 label 旁的提示图标（悬停/聚焦显示），用来放具体解释而不是重复 label。
+`group: "保存"` 给相邻字段加小节标题；`disabledWhen: { key, equals?, notEquals? }` 按另一字段值
+禁用整行控件（v1.30，保留已填值）。
 `advanced: true` 的字段收进表单底部的「高级设置」折叠区（默认收起），常用项留在第一屏；
 旧宿主会忽略该字段并照常显示。
 宿主的样式统一走 `.pref-row / .pref-label / .pref-control`。
@@ -1360,6 +1471,14 @@ ctx.theme.isDark();                  // 当前是否暗色
 ctx.theme.onChange(() => redraw());  // 主题切换时重绘
 ```
 
+v1.30 起宿主在每次应用主题后注入一份 Obsidian 风格变量别名（`--background-primary`、
+`--background-secondary`、`--background-modifier-*`、`--text-normal/muted/faint/accent`、
+`--interactive-accent`、`--divider-color`、`--font-interface/text/monospace`、
+`--font-text-size`、`--link-color`、`--tag-*`、`--code-background`、`--checkbox-color`、
+`--radius-s/m/l/xl`、`--size-4-1 … --size-4-8`、`--icon-*`、`--shadow-*`、`--color-*` 等），
+值为当前主题的实际计算值。注入使用 `:where(:root)` 零优先级，主题自己定义的变量不会被覆盖，
+也不会形成变量循环；`ctx.theme.variable("--background-primary")` 能直接读到。
+
 ### `ctx.i18n` — 插件自己的界面文案
 
 宿主只按当前语言挑选，不生成译文；插件提供静态文案，新增语言不用改宿主。
@@ -1417,7 +1536,10 @@ ctx.markdown.codeBlock("tab", async (source, el, meta) => {
 - 未知语言 / 渲染失败会回退为纯文本代码块，不抛错；代码内容由宿主转义。
 - 旧宿主没有此方法：`if (ctx.markdown.renderCode) ... else ...` 回退到自造渲染器。
 
-**`ctx.markdown.render(markdown, opts?)` — 渲染 Markdown 片段（v1.29）**
+**`ctx.markdown.render(markdown, opts?)` — 渲染 Markdown 片段（v1.29 / v1.30 补全后处理）**
+
+> v1.30 起返回 DOM 前会走完插件代码块（`ctx.markdown.codeBlock`）、公式（MathJax）与
+> Mermaid/Pele 图表后处理，卡片类插件拿到的就是完整可显示的渲染结果。
 
 任意 Markdown 片段（标题、列表、表格、引用、代码块）交给宿主管线渲染，返回根节点：
 
@@ -1432,6 +1554,29 @@ el.append(panel);
 - `opts.mode`：`"editor"`（默认，代码块复用宿主组件）或 `"export"`（静态导出 DOM）。
 - `opts.basePath`：相对链接 / wiki 链接的基准路径；缺省用当前文档路径。
 - 返回值是 `HTMLElement | Promise<HTMLElement>`，请 `await`；旧宿主 feature-detect 后回退。
+
+**`ctx.markdown.embed(extensions, handler)` — 接管 `![[file.ext]]` 嵌入（v1.30）**
+
+画布 / 白板 / 图表等自定义文档格式被 `![[board.canvas]]` 嵌入时，由插件负责渲染：
+
+```js
+const off = ctx.markdown.embed([".canvas", ".excalidraw"], async (el, context) => {
+  // context = { path, raw, subpath?, mode: "editor" | "reading" | "export" }
+  el.textContent = `加载 ${context.path}…`;
+  if (context.mode === "export") return renderStatic(el, context); // 导出不要放交互控件
+  await mountCanvas(el, context);
+});
+```
+
+- `extensions` 可传单个后缀或数组（大小写不敏感，须形如 `.canvas` / `.excalidraw.md`）。
+  最长后缀优先（`.excalidraw.md` 胜过 `.md`），同后缀后注册优先；注销（返回的 `off` 或停用插件）
+  后恢复前一个处理器 / 回退到宿主默认嵌入。
+- `handler(el, context)` 在宿主准备好的内容容器（`.md-embed-content`）里绘制；可返回 Promise，
+  导出会等待它完成。抛错时宿主显示错误信息，不影响文档。
+- `context.path` 是宿主解析后的库内真实路径（短名、相对路径、`#标题` / `#^块` 已拆到 `subpath`）；
+  `context.raw` 保留原始目标文本。`context.mode`：`"editor"` 实时预览、`"reading"` 阅读/兼容渲染、
+  `"export"` HTML/PDF/DOCX 导出。
+- 注册/注销会自动刷新打开文档里的嵌入块与属性卡。
 
 **`ctx.markdown.toMarkdown(html, opts?)` — HTML → Markdown（v1.29）**
 
@@ -1589,12 +1734,45 @@ ctx.views.register({
 ctx.ui.command({ id: "open-board", name: "打开看板", run: () => ctx.views.open("board") });
 ```
 
-- `active()` → `{ id, kind, title? }`；`kind` 为 `"editor" | "blank" | "attachment" | "plugin"`，
+- `active()` → `{ id, kind, title?, key?, instanceId?, file? }`；`kind` 为 `"editor" | "blank" | "attachment" | "plugin"`，
   插件视图 id 带 `插件id:` 前缀。
-- `open(id)` / `close()`；`render` 里的 `view.close()` 等价于 `close()`。
+- `open(id, { file?, instanceId?, title?, activate? })` / `close(id?, { instanceId? })`；`render` 里的
+  `view.close()` 等价于 `close()`。v1.30 起 `list(id?)` 返回已打开实例
+  `{ id, key, instanceId?, file?, title, active }`，`setTitle(id, title, { instanceId? })` 不切视图更新标题，
+  `open` 传 `activate: false` 只创建/更新实例。
 - `onChange(cb)` 监听主区域视图切换（文档 / 空白页 / 附件 / 插件视图）。
 - 视图被文档 tab 隐藏时不做清理；需要暂停动画/轮询的插件可判断 `container.offsetParent === null`，
   并监听 `window` 的 `morz:plugin-view-visible` 事件恢复。
+
+#### 自定义文件类型视图（v1.30）
+
+```js
+ctx.views.register({
+  id: "canvas",
+  name: "画布",
+  icon: "layout-dashboard",
+  accepts: [".canvas", ".board"],       // 最长后缀优先；同后缀后注册优先
+  restoreOnReload: true,                // 刷新后恢复视图 tab（含 file）
+  async beforeClose(view) {             // 关闭前 await；返回 false 取消关闭
+    return confirmDiscard(view.file);
+  },
+  keymap: { "Mod-s": () => { save(); return true; } }, // 仅本视图激活时生效
+  render(container, view) {
+    container.textContent = view.file || "未命名";
+    view.setTitle(basename(view.file)); // 更新标签栏标题，不切视图
+    return async () => { await flush(); };
+  },
+});
+```
+
+- `accepts` 声明的后缀自动进入工作区扫描与文件树显示；点击文件、`ctx.openFile`、内部链接跳转都会
+  路由到该视图，同一文件复用同一 tab。文件重命名时宿主同步 tab 的 `file`/`title` 并派发
+  `window` 事件 `morz:plugin-view-file-renamed`（`{ key, specId, oldPath, newPath }`）。
+- `ViewSpec.beforeClose(context)` 可 async，返回 `false` 取消关闭；`render`/`toolbar` 的清理函数可返回 Promise，
+  宿主在关闭流程中等待。
+- `keymap` 使用与命令 hotkey 相同的键名（`Mod-s` 等），在宿主快捷键之前执行；回调返回 `false` 表示不消费。
+  输入框/模态/内嵌编辑器内只拦截带 `Mod/Alt/Ctrl` 的组合键。
+- 旧宿主没有 `file`/`accepts` 等字段时忽略；插件应先判断 `typeof view.file === "string"`。
 
 #### `ViewSpec.toolbar` — 把工具条放进视图标题栏（v1.4）
 
@@ -1624,7 +1802,7 @@ ctx.views.register({
 - 宿主会在关闭视图、切换视图、停用插件时调用返回的清理函数。
 - **样式对齐编辑工具栏**：这一行与文档视图的 Editing Toolbar 同高同色（41px、`--toolbar-bg` 底色、
   8px 左右内边距）。按钮与分隔线请直接用 `.toolbar-button` / `.toolbar-sep`，即可获得一致的
-  32×30 尺寸、圆角 5、18px 图标（`--toolbar-icon-size`）、`--ui-hover` 悬停、disabled 与 `.active` 态；
+  32×30 尺寸、圆角 6（`--mz-radius-sm`）、18px 图标（`--toolbar-icon-size`）、`--ui-hover` 悬停、disabled 与 `.active` 态；
   自己写一套尺寸会在主题换色或用户调图标大小时分叉。
 - **不再渲染宿主关闭按钮**：标签栏里的视图 tab 自带 ×（悬停出现）。视图内部如果需要
   「完成 / 取消」，自行放进工具条。
@@ -1677,6 +1855,9 @@ const editor = ctx.editor.create({
   editable: true,             // false = 只读展示
   variant: "inline",          // inline（面板/卡片）| focus（全屏）
   mode: "source",             // v1.23：live（默认）| source（原始 Markdown）
+  basePath: "notes/a.md",     // v1.30：相对图片 / 链接按它解析
+  onFocus() {},               // v1.30：焦点进入编辑器
+  onBlur() {},                // v1.30：焦点离开编辑器
   onKeydown(event) {          // v1.23：window capture，返回 true 消费该键
     if (event.key === "F2") return true;
     return false;
@@ -1707,11 +1888,43 @@ editor.destroy();
   `openFloatingDocument`。
 - `onKeydown` 在 window capture 阶段触发，能先于宿主快捷键接管按键（`event.defaultPrevented`
   此时还是 false）；IME 组合期间不调用。
+- `basePath`（v1.30）：库内相对路径。设置后内嵌编辑器里的相对图片经 `ctx.vault.resourceUrl`
+  解析为可显示 URL，相对 Markdown 链接经 `ctx.vault.resolveLink` + `openFile` 打开。
+- `onFocus` / `onBlur`（v1.30）：焦点在编辑器内部移动不会重复触发。
+- 缩放：CodeMirror 6.43 已支持 CSS transform 缩放（`scaleX/scaleY` 测量），
+  插件直接对容器设置 `transform: scale(...)` 即可，无需额外 API。
+
+### `ctx.render` — 宿主渲染服务（v1.30）
+
+需要 `views` 之外无额外权限；旧宿主没有该命名空间，使用前先 `if (ctx.render)`。
+
+| 方法 | 说明 |
+|---|---|
+| `math(tex, { display?, kind? })` | 渲染 TeX / AsciiMath / MathML（`kind: "tex" \| "asciimath" \| "mathml"`），返回经宿主清洗的公式 HTML（MathJax SVG/MathML），复用宿主串行队列与缓存 |
+| `diagram(source, { language? })` | 渲染 Mermaid / flow / sequence 图表，返回经宿主清洗并内联当前主题变量的独立 SVG 字符串 |
+| `pdf()` | 返回 `{ open(source, options?) }`：`source` 接受 `{ data: Uint8Array \| ArrayBuffer \| Blob }` 或直接字节，宿主自动配置 worker、`cMapUrl`、`cMapPacked`，返回 `{ numPages, getPage(n), getOutline?, destroy() }` |
+
+```js
+const svg = await ctx.render.diagram("flowchart LR\n  A --> B");
+const html = await ctx.render.math("\\frac{a}{b}", { display: true });
+const pdf = await ctx.render.pdf();
+const doc = await pdf.open(new Uint8Array(await (await ctx.vault.readBlob("paper.pdf")).arrayBuffer()));
+const page = await doc.getPage(1);
+const viewport = page.getViewport({ scale: 1.5 });
+await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+await doc.destroy();
+```
 
 ### `ctx.manifest` — 只读清单
 
 宿主解析后的 manifest（`id`、`name`、`version`、`permissions` 等）。只读，改它不会影响已注册的插件。
 `beta: true` 会在插件管理器显示 Beta 徽章；`defaultEnabled` 只对内置/官方插件生效（用户手动开关后以用户设置为准）。
+
+**平台字段（v1.30）**：manifest 可声明 `platforms: ["desktop" | "web" | "android"]`
+（可选别名 `windows`/`mac`/`linux` → `desktop`、`browser`/`pwa` → `web`、`mobile` → `android`），
+或兼容 Obsidian 的 `isDesktopOnly: true`（等价于 `platforms: ["desktop"]`）。不写表示全平台可用。
+插件在 `ctx.manifest.platforms` 可读到规范化后的数组。声明不包含当前平台的插件会在加载前被拒绝：
+安装/启用时抛出说明原因的错误，已装插件跳过激活并在列表里标记失败；插件页显示平台徽章并禁用开关。
 
 ---
 
@@ -1786,6 +1999,38 @@ editor.destroy();
 这些规则由宿主强制（声明 `defaultVisible: true` 的第三方面板同样默认隐藏），
 内置插件的面板不受影响（默认布局是产品决策）。插件设计上应该假设
 "注册即显示"不存在——把入口做成命令 + 面板/状态项，让用户按需开启。
+
+### 插件界面与样式契约（v1.30）
+
+插件界面要看起来是 Morz 的一部分，而不是嵌进来的第三方网页。宿主负责外壳，插件只填内容：
+
+| 场景 | 宿主提供 | 插件要求 |
+|---|---|---|
+| 主区域视图（默认） | `.plugin-view-header`：41px 标题栏（图标 16 / 标题 14 / 关闭按钮），`box-sizing:border-box`，底边 `--ui-border` | 不要在 `render()` 里再画标题栏；改标题用 `view.setTitle()` |
+| 主区域视图（操作） | `ViewSpec.toolbar(host)`：同一行 41px 工具条，底色 `--toolbar-bg` | 按钮用 `.toolbar-button`（32×30、图标 18、圆角 6）、分隔用 `.toolbar-sep`；不要再加关闭按钮（标签栏已有 ×） |
+| 沉浸视图 | `headerless: true` 不渲染标题栏 | 自绘顶部栏必须高 `var(--mz-chrome-height, 41px)`、`--ui-border` 底边、左右 8–12px，不许另造 48/52px 头部 |
+| 右栏面板 | `.rp-head` 与 tab 由宿主渲染 | 面板内容从主体开始，不要再画第二条标题栏 |
+| 内容容器 | `.plugin-view-body` 默认 16px 内边距、独立滚动 | 需要贴边内容时在 `render` 里对 container 设 `padding:0; overflow:hidden`，不要覆盖全局 `.plugin-view-*` 规则 |
+
+样式取值：
+
+- **颜色**：`--ui-bg` / `--ui-text` / `--ui-strong` / `--ui-panel` / `--ui-border` /
+  `--ui-hover` / `--ui-accent` / `--ui-on-accent`；迁移旧插件可用 Obsidian 别名
+  （`--background-primary`、`--text-normal`、`--interactive-accent` 等）。不要写死颜色。
+- **几何 / 字号 / 动效**：`--mz-*`（圆角 4/6/8/12/16/pill、控件 24/28/32/36、触摸 44、
+  图标 12/14/16/18/20、字号 11/12/13/14/16、间距 4 基数、`--mz-chrome-height: 41px`、
+  `--mz-motion-fast/base`）。面向旧宿主带 fallback：`var(--mz-radius-sm, 6px)`、
+  `var(--mz-chrome-height, 41px)`。
+- **复用宿主组件**：`.toolbar-button`、`.toolbar-sep`、`.button` / `.button-primary` /
+  `.button-danger`、`.text-input`、`.menu-item`、`.icon-button`。
+- **状态**：hover 包在 `@media (hover: hover) and (pointer: fine)`；焦点可见（2px accent 环）；
+  纯图标按钮 `title`/`aria-label`，开关补 `aria-pressed`/`aria-expanded`；粗指针主要入口
+  ≥44px、密集工具 ≥40px；`prefers-reduced-motion` 下关闭非必要过渡。
+- **主题边界**：主题只提供颜色 / 字体 / 正文排版变量；`--mz-*` 由宿主维护，主题和插件都不要
+  覆盖。AI 类插件同样使用主题 accent，不用紫色渐变或玻璃拟态另起品牌。
+
+宿主壳基准高度（都含 1px 底边，2026-12-20 定版）：标题栏 41px、左侧栏 tab 行 41px、
+右栏 `.rp-head` 41px、编辑工具栏 41px、插件视图标题栏 41px（`--mz-chrome-height`）。
 
 ### 性能守护（watchdog）
 

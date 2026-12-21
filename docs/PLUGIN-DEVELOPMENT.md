@@ -54,6 +54,7 @@ my-plugin/
 | `main` | 入口文件名，默认 `main.js` |
 | `styles` | 可选 CSS 文件名，例如 `"styles.css"`；原生插件不写就不会请求样式文件（用 `ctx.ui.addStyle` 注入时也不要写）。写 `false` 可显式关闭 |
 | `permissions` | 需要的能力：`vault:read`、`vault:write`、`workspace`、`editor:insert`、`editor:highlight`、`editor:direct`、`views`、`settings`、`http`。不写等于全部放行，建议显式写 |
+| `platforms` | 可选，声明支持的平台：`["desktop"]` / `["desktop", "android"]` 等，取值为 `desktop`、`web`、`android`（也接受 `windows`/`mac`/`linux`、`browser`/`pwa`、`mobile` 别名）。不兼容的平台会拒绝安装/启用；兼容 Obsidian 的 `isDesktopOnly: true` 等价于只支持桌面 |
 
 `main.js` 是 **CommonJS/IIFE** 脚本（不是 ES module，不能写 `import`），导出 `activate(ctx)`，
 可选导出 `deactivate()`：
@@ -204,6 +205,57 @@ await ctx.tabs.close(id);                     // 走"未保存"确认流程
 ctx.tabs.onChange(() => rerender());
 ```
 
+## 自定义文件类型视图（v1.30）
+
+插件可以声明接管任意文件后缀，文件树、打开路径与链接跳转都会路由到插件视图：
+
+```js
+ctx.views.register({
+  id: "canvas",
+  name: "画布",
+  accepts: [".canvas", ".excalidraw"],
+  restoreOnReload: true,
+  beforeClose(view) { return confirmDiscard(view.file); },
+  keymap: { "Mod-s": () => saveAndReturnTrue() },
+  render(container, view) {
+    container.textContent = view.file || "未命名";
+    view.setTitle(basename(view.file));
+    return () => cleanup();
+  },
+});
+```
+
+- 后缀最长匹配优先（`.excalidraw.md` 胜过 `.md`），同后缀后注册优先；注销恢复。
+- `ctx.vault.process/mkdir/uniquePath/resolveLink/resourceUrl/decodeDrag` 提供通用文件能力。
+- 公式 / Mermaid / PDF 优先用 `ctx.render.math/diagram/pdf()` 复用宿主库，不要重复打包。
+- `![[file.ext]]` 嵌入由 `ctx.markdown.embed([".canvas"], (el, context) => …)` 接管，
+  实时预览 / 阅读 / 导出共用，`context.mode` 区分场景。
+- 样式可直接使用 Obsidian 风格变量别名（`--background-primary`、`--text-normal`、`--interactive-accent` 等），
+  宿主按当前主题注入；manifest 的 `platforms` 声明支持平台。
+- 接收文件树/系统文件/文本拖入用 `ctx.ui.dropTarget(element, { onDrop })`（三端统一，桌面壳
+  原生拖放也按坐标路由）；从插件发起拖拽用 `ctx.ui.startDrag(pointerEvent, payload, opts)`。
+- 完整 API 见 [[PLUGIN-SDK]]。
+
+## 界面与样式一致性
+
+插件不是独立网页，界面要对齐 Morz 外壳与既有组件，避免每个插件长成另一套产品：
+
+- **别自己画标题栏**：主区域视图默认由宿主渲染 41px 标题栏（图标 + 标题 + 关闭）；
+  需要操作按钮用 `toolbar(host)`，按钮加 `.toolbar-button`、分隔加 `.toolbar-sep`；
+  只有画布 / 图谱这类沉浸视图才用 `headerless: true`，且自绘顶部栏也必须是 41px
+  （`var(--mz-chrome-height, 41px)`）与 `--ui-border` 底边。
+- **右栏面板**：标题和 tab 由宿主 `.rp-head` 承担，`render()` 直接从面板内容开始。
+- **取色与尺寸**：颜色用 `--ui-*`（`--ui-bg` / `--ui-text` / `--ui-accent` / `--ui-border` 等），
+  不要写死 hex；圆角 / 控件高 / 图标 / 字号 / 间距用 `--mz-*` token 并带 fallback
+  （如 `var(--mz-radius-sm, 6px)`）。迁移旧样式可用 Obsidian 别名（`--background-primary` 等）。
+- **组件复用**：`.button`、`.text-input`、`.toolbar-button`、`.toolbar-sep`、`.menu-item`、
+  `.icon-button`。不要全局覆盖 `.plugin-view-*`；贴边内容在 `render` 里对 container 设
+  `padding:0; overflow:hidden`。
+- **交互状态**：hover 包在 `@media (hover: hover) and (pointer: fine)`；焦点可见；
+  纯图标按钮有 `title` / `aria-label`；开关补 `aria-pressed` / `aria-expanded`；
+  粗指针主要入口 ≥44px、密集工具 ≥40px；尊重 `prefers-reduced-motion`。
+- 完整契约与基准值见 [[PLUGIN-SDK]] 的「插件界面与样式契约」。
+
 ## 脚本查询（dataviewjs）
 
 内置 Dataview 插件支持 ```dataviewjs 代码块：脚本里用 `dv` 对象查询全库，
@@ -294,10 +346,10 @@ DQL 的默认范围与 Dataview 一致：**不写 FROM 查询当前文档**，`F
 `dataviewjs` 是普通 JS，**同步死循环（`while (true)`）无法从宿主侧中断**——写脚本时
 自己保证循环有终止条件；渲染量由上面的上限兜底。
 
-## 数据视图（```dv，小白路径）
+## 数据视图（```data，小白路径）
 
-不想写 DQL 时用 ` ```dv ` 代码块：配置是 YAML，块本身是交互界面（排序/编辑/新建/展开）。
-生成入口是 `/dv` 斜杠指令或命令面板「插入数据视图」的**可视化构建器**，
+不想写 DQL 时用 ` ```data ` 代码块：配置是 YAML，块本身是交互界面（排序/编辑/新建/展开）。
+生成入口是 `/data` 斜杠指令或命令面板「插入数据视图」的**可视化构建器**（插件 `morz.dashboard`；整页拼装用 `dashboard` 块），
 它会把配置写回 fence——所以视图是可以进 git、可以复制、AI 可以改的一段文本。
 
 ```yaml
@@ -401,9 +453,16 @@ ctx.editor.registerExtension(ViewPlugin.fromClass(class {
 | `views` | `ctx.views` 主区域自定义视图 |
 | `settings` | 读写自己的设置 |
 | `http` | `ctx.http` 访问网络（还需 `manifest.network` 声明 + 每域名用户授权） |
+| `tools` | `ctx.tools` 运行宿主目录内的外部程序（0.3.15 起可用；还需 `manifest.tools` 声明） |
 
 声明得越少，安装时用户越容易放心。没有声明 `permissions` 的插件会被视为要求全部能力，
 在插件列表里会显示完整的权限说明。
+
+> **`tools` 契约 v0.1，宿主 0.3.15 起可用。** 可以按契约开发并发布市场。
+> 插件不能自带或下载可执行二进制，只能按 id 使用宿主维护的工具目录（Neovim / pandoc 等），
+> 下载、校验、执行都由宿主负责。完整契约见
+> [PLUGIN-TOOLS-CONTRACT.md](PLUGIN-TOOLS-CONTRACT.md)；内部设计与发布流程见仓库
+> `docs/plans/host-tools-runtime.md`。
 
 ## 常见坑
 
