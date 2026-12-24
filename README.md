@@ -57,7 +57,7 @@ The stable core: editing and reading, wikilinks and backlinks, graph, search, th
 
 **Morz Insider · supporter seat**
 
-Support the project and take an insider seat: features still in progress appear here first — the AI assistant, card columns, data views, mind maps, tasks and sidenotes. Earlier builds, and your reports get looked at first.
+Support the project and take an insider seat: features still in progress appear here first — the AI assistant, card columns, data views, mind maps and tasks. Earlier builds, and your reports get looked at first.
 
 Insider builds promise no schedule, and not every experiment survives. Whatever stabilises moves into the free edition — supporters get early access, not exclusivity.
 
