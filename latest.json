@@ -1,7 +1,7 @@
 {
   "version": "0.3.22",
   "notes": "> [!TIP] ✨ 本次亮点\r\n> 项目与工作流：新建项目新手引导、已有文件夹零写入预览为项目、安全批量写入，以及内容创作 / 个人书架 / 项目管理三套工作流模板；同时带来 Callout 纯键盘输入、分屏与浮动窗口、手机手势与选区、长文滚动与输入体验的全面增强。\r\n\r\n0.3.22 围绕“先写下来，需要时再组织起来”补齐了项目与工作流体验：已有笔记可以直接以项目方式查看，确认后才写入；新建项目从空表升级为可上手的项目页；数据视图支持安全批量写入与可撤销。编辑侧修复 Callout 纯键盘输入、文档状态同步、长文滚动减负与多项移动端交互问题。\r\n\r\n### 🗂️ 项目与工作流（内测）\r\n\r\n- **新建项目**：创建弹窗支持名称、可选开始/截止日期与 3 条示例任务；项目页新增标题 + 状态胶囊、目标行、日期范围、进度、`写项目说明` 与 `添加资料`；表格/看板列内联新建，回车保存并继续新建下一条；示例任务带可见「示例」标记与教学正文，可右键 **转为正式任务**，项目页 **清理示例** 只移走未改过的示例。\r\n- **已有文件夹：以项目方式查看**：文件夹右键直接打开只读项目预览，不写属性、不移动文件；优先映射已有 `status/状态`、`due/deadline/截止`、`priority/优先级` 字段，不根据文件名日期推断截止；按「明确 / 建议 / 资料候选」展示识别依据，可勾选任务范围。预览中的建议状态默认只演示，可选「同时写入建议状态」并确认后写入空白字段；保存只新增一篇项目视图笔记。\r\n- **图片附件自动画廊**：文件夹里图片附件较多且没有任务候选（或图片多于任务候选）时自动进入画廊视图并展示附件；空文件夹、只有子文件夹笔记、只有资料候选都有对应引导。\r\n- **安全批量写入**：批量设置属性/打标签先预览每篇将改字段与跳过原因，确认后才写入；默认只填空白字段，可勾选覆盖已有值；保留正文、注释、其他字段与换行格式；预览后文件变化会跳过，已打开文档同步更新；撤销只还原写入后没再被改过的文件。\r\n- **资料与项目生命周期**：项目抬头下方显示最近 3 篇资料和全部数量，手机只显示「资料 N」，点击全部复用文件夹浏览；重命名任务笔记或项目文件夹后自动重绑来源与成员路径；首页「项目」卡也纳入已有文件夹项目，按同一口径计算进度。\r\n- **场景工作流**：`从模板创建 › 工作流` 提供内容创作（阶段 / 平台 / 发布日期 / 优先级，看板 + 表格 + 日历）与个人书架（状态 / 作者 / 评分 / 封面，看板 + 表格 + 画廊），可改名称并可选 3 条示例；项目管理复用新建项目流程。\r\n\r\n### 📊 数据视图与数据看板（内测）\r\n\r\n- 阅读模式（含手机沉浸阅读）与只读文档中的数据视图整体只读：隐藏编辑工具栏、视图页签与配置按钮，看板不可拖拽，退出后即时恢复。\r\n- 看板与任务忽略日记里的时间线速记条目；修复全页看板跨工作区打开、分屏主题背景与日历周数同步；空值看板列仅在确实有未分组任务时显示。\r\n- 修复“在数据视图改任务状态，被后台打开的任务笔记旧缓冲顶回原值”，并系统排查捕获追加、重命名链接、手册刷新、分屏与插件视图下的打开文档同步。\r\n\r\n### 🧩 模板与入口\r\n\r\n- 「从模板创建」新增会议纪要、读书笔记、工作周报、每日记录、项目计划、文章构思等通用写作模板；开始页新增收藏 / 最近快捷入口。\r\n- 命令面板/快速选择输入框去掉多余焦点描边；全局输入框聚焦统一为细边框换色；设置项说明 ⓘ 点击弹出说明且不切换开关；状态栏隐藏后可通过正文空白菜单恢复。\r\n- 配置文件导入上限提升到 50 MB；导出/打印入口只对 Markdown 文档显示；设置 › 行高/段间距输入改为「自动」占位。\r\n\r\n### ✍️ 编辑与输入\r\n\r\n- **Callout 纯键盘输入**：光标在 `[!type]` 方括号内可正常删除/修改；移出方括号自动进入标题输入框；标题回车进入正文，空内容连按两次回车保持退出逻辑；Esc 取消并回到编辑器。\r\n- 修复行尾 Delete 跨空行把下一段正文并入上一行；修复公式含 `b'` 时退化成黑色条带。\r\n- 大文档与长文滚动减负：代码块测量延后、滚动期暂停解析重试、大表富文本异步填充；解析跟不上时块装饰不再永久停在源码。\r\n- 实时预览：选中文字保持排版、列表图片不随选择跳位、行号补全 block widget、空代码行行号跟随横向滚动；表格/列表选中颜色、双链图片混排与选区遮罩、宽列表图片文字可点击选中、图片追加入口与粘贴双链图片预览修复。\r\n- 标题 `#` 号对新用户默认开启；重命名 Markdown 链接时同步更新显示文字；库外 Markdown 双链按目录范围解析；通用写作模板与开始页快捷入口上线。\r\n\r\n### 📁 文件、窗口与多栏\r\n\r\n- 分屏支持按栏阅读模式；标签可跨栏移动/复制（Ctrl 拖动复制），支持拖到正文打开浮动窗口；标签右键按分屏模式提供移动/复制项；标签 MRU 切换与空白页拖标签分屏修复；阅读模式不再对 Space / 插件视图弹“不能编辑”。\r\n- 双栏文件页支持拖成上下布局并记住比例；列表拖拽使用虚线占位预览；双栏拖动手柄与拖放图标调整为普通图标并与文件名/分隔线协调。\r\n- 文件夹成为一等标签内容，文件夹卡片视图支持多实例；Web 版修复本地工作区重命名文件夹/文件失败；文件树/大纲搜索条到顶后继续滚才唤出，筛选框弱化焦点边框。\r\n- 文件跟随默认不跟随，图标改为对焦框（四角空框 / 中心焦点），双栏下定位当前文件所属目录并高亮；文件拖拽规则统一覆盖双栏列表/卡片到正文；双栏侧栏外层调宽按比例缩放文件树/文件列表。\r\n\r\n### 📱 手机与触控\r\n\r\n- 左右滑动呼出/关闭侧栏，手机阅读/编辑 ⇄ 阅读切换保持屏幕位置；阅读退出按钮移到右上角；手机设置页安全区与详情返回条位置修复。\r\n- 自建选区浮条、分词选词与手柄；选区手柄靠近边缘自动滚屏并避让浮条；选区新增分享/更多，支持分享文本、分享为图片、复制为图片（多页 zip）；正文右滑返回列表不整表重建。\r\n- 手机浏览态底栏左按钮可自定义（默认 AI 助手）；手机阅读体验与多标签性能优化（安全区沉浸、点屏全屏、双链返回、缩略图限额）；手机选区分享图跟随首行缩进设置。\r\n\r\n### 🧱 插件与 SDK\r\n\r\n- 插件详情页可就地设置快捷键，已安装插件卡片与命令下拉同步显示最新快捷键；快捷键冲突检测覆盖社区插件注册的 hotkey，快捷键页顶部分组筛选。\r\n- 插件市场版本号跟随可更新版本，浏览时后台同步仓库最新版本，手动检查更新直连仓库最新 manifest；仓库图标与链接打开行为修复，插件市场卡片模式去掉重复仓库图标。\r\n- Open in Morz 插件 0.1.3 同步完成完整中英文界面。\r\n\r\n### 🧠 章节卡片与思维导图（内测）\r\n\r\n- 章节卡片支持视图内后退、拖动不再触发文本选择、默认展开所有层级并在右下角显示小地图。\r\n- 思维导图内容溢出时在右下角显示小地图。\r\n\r\n### 🤖 AI 助手（内测）\r\n\r\n- 桌面/Android AI 请求改走 Rust HTTP，避免 WebView 网络限制与流式响应截断。\r\n- 修复打开文档同步与后台标签写入一致性；其余 AI 写入、审批、任务队列与用量统计延续 0.3.21。\r\n\r\n### 🖥️ 平台\r\n\r\n- Windows / Linux / macOS / Android（versionCode 3044）",
-  "pub_date": "2026-12-23T17:52:38.805Z",
+  "pub_date": "2026-12-24T00:36:33.497Z",
   "android": {
     "url": "https://count.morz.app/v0.3.22/Morz_0.3.22_android.apk?via=updater",
     "sha256": "5ef52569c5f074ec78558f240e4bd3cacd240af16ba1e6d135b33190582c7d28"
@@ -9,13 +9,13 @@
   "portable": {
     "version": "0.3.22",
     "url": "https://count.morz.app/v0.3.22/Morz_0.3.22_portable.zip",
-    "sha256": "5c8df9b5faa9a9a5f68fcee474b0567b97783ba5bed45194ac59bcfc9c38c811",
-    "size": 15148981
+    "sha256": "7e392adaf6eaad5e1347c56fa0f8296ca0bd6b44f07e3a029e91766c445d9f81",
+    "size": 15149066
   },
   "platforms": {
     "windows-x86_64": {
       "url": "https://count.morz.app/v0.3.22/Morz_0.3.22_x64-setup.exe?via=updater",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcWxHdE90SHh6QWZFT2V5MnREYldaejF4RlQ0VDh2U1ErRU55OXY4MjM5RUZta0JBZUlRcXlTbU5rOTZ0VjJMdlBTd3N5UTJrb0ZDWUJFWVBTd0QzZlEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDQ1Njk1CWZpbGU6TW9yel8wLjMuMjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4yMgplR1dQUllwL2lZYm5hVkVlZHE2RnZTZll6dVFCbmhsZ3lYOWU3aEFIV1hnNEJGNTE5Q1NFQjhXaEVFWUlaU2xxb3Bjbm1HdER5N3JuZEtiaFZyYmpDdz09Cg=="
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQWVreEY4dzNwcW1VaUYvVFlQTTNjM3E2UUNrN2xYbCtKaDRzRjlTcyswOEdBRkhNQjZ1VU83MHl0dStNajZrK3JIdGltNVd2WHdpWCtWTjRSeUNoNEpOVlEvc001TkFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDcyNDUyCWZpbGU6TW9yel8wLjMuMjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4yMgpIaDExTUUxNHJZaFJmcTlodnp5K2ZOMFh4RnFlSVJCM0tBRmJ3TUFKdW1CSnNhTGpCYThnU3hha2tGZnRQaUUyWVpDU0VVWDJnamdwNUMvYkdNK2tEZz09Cg=="
     },
     "linux-x86_64": {
       "url": "https://count.morz.app/v0.3.22/Morz_0.3.22_amd64.AppImage?via=updater",
