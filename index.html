@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;unsafe-eval&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob: https: http:; media-src &#39;self&#39; data: blob: https:; font-src &#39;self&#39; data:; connect-src &#39;self&#39; https: http: data: blob:; frame-src https: blob:; worker-src &#39;self&#39; blob:; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;none&#39;">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Morz</title>
+    <meta name="description" content="Morz（墨与纸）— a WYSIWYG Markdown editor that runs in the browser and installs as an app." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Morz" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <script src="./theme-boot.js"></script>
+    <style>html,body{background:var(--boot-bg,#fbfaf5);height:100%;margin:0}#boot{z-index:9999;background:var(--boot-bg,#fbfaf5);color:var(--boot-fg,#8a8175);letter-spacing:.28em;flex-direction:column;justify-content:center;align-items:center;gap:18px;font:13px/1 -apple-system,Segoe UI,system-ui,sans-serif;display:flex;position:fixed;inset:0}#boot svg{width:104px;height:104px}#boot span{padding-left:.28em}#boot .boot-slow{text-align:center;letter-spacing:0;max-width:320px;color:var(--boot-fg,#8a8175);font-size:12px;line-height:1.7}#boot .boot-actions{gap:8px;margin-top:2px;display:flex}#boot .boot-button{-webkit-appearance:none;appearance:none;color:#5f584e;letter-spacing:0;cursor:pointer;background:#fff;border:1px solid #d9d1c2;border-radius:8px;padding:8px 14px;font:12px/1 -apple-system,Segoe UI,system-ui,sans-serif}#boot .boot-button:hover{background:#f4f0e8}#boot.is-hidden{visibility:hidden;pointer-events:none}</style>
+    <script type="module" crossorigin src="./assets/main-dkyHyRRu.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BCiCTKAo.js">
+    <link rel="modulepreload" crossorigin href="./assets/stats-I7XggtVz.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DDiu4nj8.js">
+    <link rel="modulepreload" crossorigin href="./assets/date-format-xTvFB2OH.js">
+    <link rel="modulepreload" crossorigin href="./assets/mask-KXWTolJF.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-XlK9Qjrc.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-ku7iQz8L.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BBE_IL8-.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Di6_NwQw.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-OcsLCTBp.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-b3ae7_SH.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DERNnG4W.js">
+    <link rel="modulepreload" crossorigin href="./assets/outline-guard-BIc5HEEW.js">
+    <link rel="modulepreload" crossorigin href="./assets/decode-DtGTsN6B.js">
+    <link rel="modulepreload" crossorigin href="./assets/wikilink-body-D1_E2pe5.js">
+    <link rel="modulepreload" crossorigin href="./assets/embed-handlers-CZX7rmlN.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-BYLZgXYR.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DmVP8gTh.js">
+    <link rel="modulepreload" crossorigin href="./assets/math-vZmnP9ax.js">
+    <link rel="modulepreload" crossorigin href="./assets/frontmatter-edit-DUOAsGCQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/prefs-BTqnACwc.js">
+    <link rel="modulepreload" crossorigin href="./assets/plugin-blocks-BZ9I3_zT.js">
+    <link rel="modulepreload" crossorigin href="./assets/scheduler-9eK8Rvk5.js">
+    <link rel="modulepreload" crossorigin href="./assets/http-D9aOrCpn.js">
+    <link rel="modulepreload" crossorigin href="./assets/secret-fields-D0-Nct_5.js">
+    <link rel="modulepreload" crossorigin href="./assets/fuzzyCombobox-D4Wai9y9.js">
+    <link rel="modulepreload" crossorigin href="./assets/lanShareMode-KvrQFyhQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/workspace-replace-jP0nXTck.js">
+    <link rel="modulepreload" crossorigin href="./assets/core-x6oYNWRS.js">
+    <link rel="modulepreload" crossorigin href="./assets/morzLicense-DI-Z0ad4.js">
+    <link rel="modulepreload" crossorigin href="./assets/pkmerAuth-RxDZs59Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/telemetry-DGShTwlL.js">
+    <link rel="modulepreload" crossorigin href="./assets/diagnostics-BG_hZt3C.js">
+    <link rel="modulepreload" crossorigin href="./assets/identity-7RHEmEyd.js">
+    <link rel="modulepreload" crossorigin href="./assets/androidExport-BbvV2dpA.js">
+    <link rel="stylesheet" crossorigin href="./assets/stats-_DbkN3r2.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-awI-j8hM.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <div id="boot" role="status" aria-label="Morz 正在启动">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="116" fill="#FBFAF5"/>
+          <g transform="translate(60.65 87.11) scale(2.0349)">
+            <defs>
+              <clipPath id="boot-li"><rect x="0" y="0" width="120" height="240"/></clipPath>
+              <clipPath id="boot-ri"><rect x="120" y="0" width="120" height="240"/></clipPath>
+            </defs>
+            <g transform="translate(-24 -9)">
+              <path d="M 54 27 L 88 27 L 120 90 L 152 27 L 186 27 A 12 12 0 0 1 198 39 L 198 145 A 12 12 0 0 1 186 157 L 152 157 L 152 77 L 134.3 112.4 A 16 16 0 0 1 105.7 112.4 L 88 77 L 88 157 L 54 157 A 12 12 0 0 1 42 145 L 42 39 A 12 12 0 0 1 54 27 Z" fill="#1D1D1F" clip-path="url(#boot-li)"/>
+              <path d="M 54 27 L 88 27 L 120 90 L 152 27 L 186 27 A 12 12 0 0 1 198 39 L 198 145 A 12 12 0 0 1 186 157 L 152 157 L 152 77 L 134.3 112.4 A 16 16 0 0 1 105.7 112.4 L 88 77 L 88 157 L 54 157 A 12 12 0 0 1 42 145 L 42 39 A 12 12 0 0 1 54 27 Z" fill="#B7AE9C" clip-path="url(#boot-ri)"/>
+            </g>
+          </g>
+        </svg>
+        <span>墨与纸</span>
+    </div>
+    <div id="app"></div>
+    <noscript>Morz 需要启用 JavaScript 才能运行。</noscript>
+    <script src="./style-recovery.js"></script>
+  </body>
+</html>
