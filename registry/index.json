@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Morz 官方索引",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-26",
   "plugins": [
     {
       "id": "morz.extract-note",
@@ -156,27 +156,27 @@
         "zh": "墨墨"
       },
       "category": "fun",
-      "description": "A tuxedo cat that types along with you, naps when idle, grows with your writing, and peeks from the bottom edge.",
+      "description": "A white-bibbed tuxedo cat that types along with you, climbs to the window edge to nap, hunts a shaken pointer, melts into pets, gets bonked by paper balls, fends off a sneaky crab, and grows with your writing.",
       "descriptionI18n": {
-        "zh": "墨与纸的桌宠小猫：跟着你敲键盘、闲置打盹、按码字数长大，还会躲在窗口底边只露耳朵。"
+        "zh": "一只白肚皮奶牛猫：跟着你敲键盘，犯困会自己爬到窗口上沿打盹、偶遇螃蟹；会追着晃动的鼠标捕猎、被摸会眯眼，删文字或删文件会掉纸团砸它，也会在雪里打盹、按码字数长大。"
       },
       "author": "Morz",
       "repo": "cumany/morz-pet",
-      "version": "1.0.2",
-      "tag": "v1.0.2",
+      "version": "2.0.0",
+      "tag": "v2.0.0",
       "minAppVersion": "0.3.8",
       "permissions": [
         "settings",
         "views"
       ],
       "icon": "icon.svg",
-      "changelog": "1.0.2：喵龄与养成恢复为 60 秒节奏保存，并在互动/升级/关窗时补写；另保留本地恢复快照，更新或卸载重装后不再清零。右键互动延长到 2–3.2 秒，动作期间卡片内外的鼠标移动都不会抢视线。",
+      "changelog": "2.0.0：白围兜 / 白肚皮奶牛猫；新增 MeltyCat 风格窗沿模式（手动开启后一直留在上面，打字也不下来）、捕猎、摸摸、纸团、下雪、螃蟹与主动打盹。猫自然睡着后、连续没打字达到阅读阈值（默认 5 分钟）或 10 分钟无互动时，会主动爬到窗沿继续睡并偶遇螃蟹；自动爬上去时打字会回桌面；删文字或删除文件都会掉纸团；打盹时鼠标晃动不会醒。",
       "homepage": "https://github.com/cumany/morz-pet",
       "stars": 0,
-      "pushedAt": "2026-12-10",
+      "pushedAt": "2026-12-26",
       "sha256": {
-        "manifest": "f7b9fbea50c0ded6e53301aaf3859bad1689375899a4cc5243946259de259d87",
-        "main": "e346f46ce14343a676e37f18856ff301082edc560de07ca9fd88012132c4259e"
+        "manifest": "8656e68833b2e39d5de9f8ae019af2610ddf7a8ce583deb1cdeb234b74fb362e",
+        "main": "7c3e498c288a2373c634581192690a15bf28bae11255bd6df8cd10dd522bf796"
       }
     },
     {
