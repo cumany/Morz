@@ -4,9 +4,10 @@
 
 发布只需三步：
 
-1. 仓库根目录放 `manifest.json` 与入口文件（插件 `main.js`，主题 `theme.css`）；
+1. 仓库根目录放 `manifest.json` 与入口文件（插件 `main.js`，主题 `theme.css`，样式片段只需 `modules/<slot>.css`）；
+   如果想在一个仓库里放多个样式片段，见 §2.1 的「合集仓库」约定（根目录不放 `manifest.json`，每个顶层子目录各放一套）；
 2. 打一个与 `manifest.version` 一致的 Release tag（如 `v1.0.0`）；
-3. 给仓库加 topic：插件 `morz-plugin`，主题 `morz-theme`。
+3. 给仓库加 topic：插件 `morz-plugin`，主题与样式片段 `morz-theme`。
 
 `cumany/morz-registry` 的扫描器每天自动扫描带 topic 的仓库，做确定性校验（配置 LLM key 时再做 AI 审核），通过后生成社区索引；客户端默认市场直接读取。更新版本同样只需改 `manifest.json` 的 `version`、打新 tag，扫描器下次刷新就会看到。
 
@@ -16,12 +17,12 @@
 
 ## 0. 先选类型
 
-| | 插件 | 主题 |
-|---|---|---|
-| 入口 | `main.js`（导出 `activate`） | `theme.css` |
-| 清单 | `manifest.json`（`sdk: 1`） | `manifest.json` |
-| 能力 | 命令、面板、设置、读写文件、网络等 | CSS 变量与 `#write` 排版 |
-| 适合 | 增加功能 | 换配色/排版 |
+| | 插件 | 主题 | 样式片段 |
+|---|---|---|---|
+| 入口 | `main.js`（导出 `activate`） | `theme.css` | `modules/<slot>.css`（可省略 `theme.css`） |
+| 清单 | `manifest.json`（`sdk: 1`） | `manifest.json` | `manifest.json`（`kind: "style"` + `slots`） |
+| 能力 | 命令、面板、设置、读写文件、网络等 | CSS 变量与 `#write` 排版 | 只替换某几个槽位（侧栏与文件树 / 标题栏 / 状态栏 / 标题 / 代码块…） |
+| 适合 | 增加功能 | 换整套配色/排版 | 只做一块样式，让所有底主题可混搭 |
 
 插件开发细节见 [插件开发](https://morz.app/docs/plugin-development) 与
 [插件 SDK](https://morz.app/docs/plugin-sdk)；主题 CSS 见
@@ -60,6 +61,7 @@ morz-my-plugin/
 }
 ```
 
+- 插件 `id` 建议以 `morz.` 开头（如 `morz.my-plugin`）；不是硬约束，已有不带前缀的 id 可继续使用。发布后不要修改 id（命令、设置、存储与 `morz://plugin/<id>` 都以它为键），也不要复用官方内置插件已占用的 id。
 - `permissions` 取最小集：`vault:read` / `vault:write` / `workspace` /
   `editor:insert` / `editor:highlight` / `editor:direct` / `views` / `settings` / `http`。
 - README 会按界面语言自动选文件（0.3.17 起）：中文优先 `README.zh.md`、
@@ -69,8 +71,8 @@ morz-my-plugin/
 - 需要外部 CSS 时在 `manifest.json` 写 `"styles": "styles.css"`；不写就不会请求样式文件。
   用 JS 注入样式的插件不用声明。
 - 用 `http` 时必须写 `network` 允许的域名；首次访问还会让用户确认。
-- `minAppVersion` 写你实际测试过的最低**核心版本（0.3.x）**；低版本客户端会拒绝安装。
-  不要写免费线展示的 `0.1.x`——免费版内部也用核心版本做兼容检查，写 0.1.x 会让老核心误判为兼容。
+- `minAppVersion` 写你实际测试过的最低**核心版本（0.4.x）**；低版本客户端会拒绝安装。
+  不要写免费线展示的 `0.2.x`——免费版内部也用核心版本做兼容检查，写 0.2.x 会让老核心误判为兼容。
 
 `main.js`：
 
@@ -128,6 +130,128 @@ morz-my-theme/
 **本地测试**：设置 → 外观 → 主题文件夹，把主题目录放进去并刷新；检查亮/暗、
 窄窗口、正文/标题/列表/表格/Callout/代码块，以及导出 HTML/PDF 的排版。
 
+### 2.1 样式片段：只提供某几个槽位
+
+样式片段（`kind: "style"`）不需要整套主题，只提供 1 个或多个可混搭槽位，安装后不会替换用户当前主题，
+而是出现在「主题混搭」对应槽位的来源下拉里。槽位词表与写法见
+[主题开发](https://morz.app/docs/theme-development) §12（`colors`、`typography`、`headings`、`code`、
+`lists`、`quote`、`tables`、`misc`、`sidebar`、`titlebar`、`statusbar`）。
+
+```text
+morz-colored-folders/
+├── manifest.json
+├── modules/
+│   ├── sidebar.css
+│   └── sidebar-dark.css   # 可选：暗色补丁
+└── preview.jpg            # 可选：16:9 预览图
+```
+
+`manifest.json` 必须写 `kind` 与 `slots`，且与市场索引条目一致：
+
+```json
+{
+  "id": "colored-folders",
+  "name": "彩色文件夹",
+  "nameEn": "Colored folders",
+  "version": "1.0.0",
+  "author": "你的名字",
+  "description": "给文件树加彩色文件夹和文件图标",
+  "kind": "style",
+  "slots": ["sidebar"],
+  "modes": ["light", "dark"],
+  "preview": "preview.jpg",
+  "minAppVersion": "0.4.0"
+}
+```
+
+市场索引条目（与主题同表，额外字段）：
+
+```json
+{
+  "id": "colored-folders",
+  "name": "彩色文件夹",
+  "nameEn": "Colored folders",
+  "description": "给文件树加彩色文件夹和文件图标",
+  "author": "你的名字",
+  "repo": "you/morz-colored-folders",
+  "version": "1.0.0",
+  "tag": "v1.0.0",
+  "kind": "style",
+  "slots": ["sidebar"],
+  "preview": "preview.jpg",
+  "minAppVersion": "0.4.0"
+}
+```
+
+- `slots` 里每个槽位都必须有对应的 `modules/<slot>.css`（可配 `-dark.css` / `-light.css`）；
+- `minAppVersion` 至少写 `0.4.0`（首个支持样式片段的版本）；否则旧客户端会把它当成整包主题去要 `theme.css`；
+- 样式片段不需要 `theme.css`，也不能作为底主题；仓库仍使用 `morz-theme` topic，扫描与市场按 `kind` 区分；
+- 本地自查：把目录放进主题文件夹后在「第三方主题 › 样式片段」看到它，再到「主题混搭」对应槽位选它；
+  也可以运行 `npm run check:theme -- <目录>` 校验槽位文件名与 manifest。
+
+#### 一个仓库放多个样式片段（合集仓库）
+
+可以让一个 GitHub 仓库发布多个样式片段：根目录**不要放** `manifest.json`，每个片段放一个顶层子目录，
+每个子目录里各有一套 `manifest.json` + `modules/<slot>.css` + 可选预览图。整个仓库仍只用一个
+`morz-theme` topic 与一个 Release tag；扫描器会读取 Git tree，找出所有 `<目录>/manifest.json`
+并逐条收录（每条在索引里带自己的 `manifest` 子路径）：
+
+```text
+morz-style-fragments/
+├── README.md
+├── colored-folders/
+│   ├── manifest.json          # kind: "style", slots: ["sidebar"]
+│   ├── modules/sidebar.css
+│   └── preview.png
+└── paper-headings/
+    ├── manifest.json          # kind: "style", slots: ["headings"]
+    ├── modules/headings.css
+    └── preview.png
+```
+
+对应的市场索引条目（`preview` 写仓库根相对路径，或写片段目录相对路径由客户端自动补全）：
+
+```json
+[
+  {
+    "id": "colored-folders",
+    "name": "彩色文件夹",
+    "repo": "you/morz-style-fragments",
+    "version": "1.0.0",
+    "tag": "v1.0.0",
+    "kind": "style",
+    "slots": ["sidebar"],
+    "manifest": "colored-folders/manifest.json",
+    "preview": "colored-folders/preview.png",
+    "minAppVersion": "0.4.0"
+  },
+  {
+    "id": "paper-headings",
+    "name": "纸张标题",
+    "repo": "you/morz-style-fragments",
+    "version": "1.0.0",
+    "tag": "v1.0.0",
+    "kind": "style",
+    "slots": ["headings"],
+    "manifest": "paper-headings/manifest.json",
+    "preview": "paper-headings/preview.png",
+    "minAppVersion": "0.4.0"
+  }
+]
+```
+
+合集仓库规则：
+
+- 只支持**样式片段**（每个子目录 `manifest.json` 必须写 `"kind": "style"`）；完整主题仍按一仓库一主题发布；
+- 根目录一旦存在 `manifest.json`，扫描器只把它当单包仓库，不再扫描子目录；
+- 同一 repo 的多条索引必须指向不同的 `manifest` 子路径（校验器会拒绝重复的 repo + manifest）；
+- 片段更新时提升对应子目录的 `version` 并打新 tag；同一 tag 下未变版本的其它片段不会收到更新；
+- 索引里的 `preview` 推荐写仓库根相对路径（如 `colored-folders/preview.png`），片段自己的
+  `manifest.json` 里仍写相对片段目录的 `preview.png`。
+
+**本地测试**：设置 → 外观 → 主题文件夹，把主题目录放进去并刷新；检查亮/暗、
+窄窗口、正文/标题/列表/表格/Callout/代码块，以及导出 HTML/PDF 的排版。
+
 ## 3. 打 tag 与 Release
 
 1. 确认 `manifest.json` 的 `version` 是 semver，例如 `1.0.0`。
@@ -157,12 +281,12 @@ certutil -hashfile main.js SHA256
 
 ## 5. 自动收录与检查
 
-不需要提交索引 PR。扫描器按 topic 找到仓库后会自动读取根目录并生成条目：
+不需要提交索引 PR。扫描器按 topic 找到仓库后会自动读取文件并生成条目：
 
-1. 读取 `manifest.json` 与入口文件（`main` / `theme`），优先使用最新 Release 的 tag 作为版本固定点（无 Release 时用默认分支 commit）；
-2. 自动计算入口文件 `sha256`，把 manifest 的 `name` / `nameI18n` / `description` / `descriptionI18n` / `author` / `permissions` / `minAppVersion` / `icon` / `preview` / `changelog` 写入条目；
-3. 确定性校验：manifest 字段、semver、入口导出（插件需含 `activate`）、危险模式（`eval` / `new Function`）、未声明 `vault:write` 却调用写操作、工具权限子集等；配置了 LLM key 时再做 AI 审核；
-4. 校验或审核不通过的仓库不会进入社区索引，原因写在 `cumany/morz-registry` 的 `scan-report.json`（Actions 里也能看日志）。
+1. 读取 `manifest.json` 与入口文件（插件 `main` / 主题 `theme` / 样式片段 `modules/<slot>.css`）；根目录没有 `manifest.json` 时按合集仓库处理，扫描顶层子目录里的 `<dir>/manifest.json`（必须 `kind: "style"`），优先使用最新 Release 的 tag 作为版本固定点（无 Release 时用默认分支 commit）；
+2. 自动计算入口文件 `sha256`（样式片段还会哈希 manifest、每个 `modules/<slot>.css` 与可选的 `-dark/-light.css`，键按子目录路径记录），把 manifest 的 `name` / `nameEn` / `nameI18n` / `description` / `descriptionI18n` / `author` / `permissions` / `minAppVersion` / `icon` / `preview` / `changelog` / `kind` / `slots` 写入条目；合集条目额外写 `manifest` 子路径，`preview` 写成仓库根相对路径；
+3. 确定性校验：manifest 字段、semver、入口导出（插件需含 `activate`）、危险模式（`eval` / `new Function`）、未声明 `vault:write` 却调用写操作、工具权限子集等；样式片段还要校验 `kind` / `slots` / `minAppVersion >= 0.4.0` 并确认每个槽位的模块文件存在且非空；配置了 LLM key 时再做 AI 审核；
+4. 校验或审核不通过的仓库/片段不会进入社区索引，原因写在 `cumany/morz-registry` 的 `scan-report.json`（Actions 里也能看日志）。
 
 市场条目字段（扫描器生成，供排查参考）：
 
@@ -170,11 +294,14 @@ certutil -hashfile main.js SHA256
 |---|---|
 | `id` / `name` / `description` / `version` / `author` | 来自 `manifest.json`；`version` 必须为 semver |
 | `repo` / `tag` / `commit` | 自动填入；安装固定到该 tag/commit，不跟随默认分支 |
-| `permissions` / `minAppVersion` | 来自 manifest；`minAppVersion` 写核心版本 0.3.x，不写免费线 0.1.x |
-| `sha256` | 扫描器自动计算入口文件哈希，供安装时校验 |
-| `icon` / `preview` | 仓库相对路径，或自动探测根目录 `icon.*` / `preview.*`；不要 `/` 开头或含 `..` |
+| `permissions` / `minAppVersion` | 来自 manifest；`minAppVersion` 写核心版本 0.4.x，不写免费线 0.2.x |
+| `sha256` | 扫描器自动计算入口文件哈希，供安装时校验；样式片段含 `manifest` 与每个模块（含明暗补丁）的哈希 |
+| `icon` / `preview` | 仓库相对路径，或自动探测根目录/片段目录的 `icon.*` / `preview.*`；不要 `/` 开头或含 `..`；合集条目的 `preview` 为仓库根相对路径 |
+| `kind` / `slots` / `manifest` | 主题与样式片段：`kind: "style"` 与 `slots` 来自 manifest；合集仓库条目用 `manifest` 指向各自子目录；扫描器与 `registry/validate.mjs --remote` 会核对索引与 manifest 一致，并检查每个 `modules/<slot>.css` |
 | `changelog` | 来自 manifest 或 Release 说明（截断展示） |
 | `trust` | 由索引来源决定：社区索引为 `community`；官方精选由维护者设置 |
+
+**使用评分与徽章**：客户端会随「匿名使用数据」每天最多上报一次已启用插件的匿名使用快照（插件 ID、版本、使用次数档位与错误类别；不含笔记内容、路径、文件名或账号）。市场据此按留存、活跃、稳定性、好评率综合排序，并展示「高留存 / 稳定 / 活跃 / 好评 / 上升」等有样本门槛的徽章；插件详情页在安装并实际使用后也会提供「有用 / 没用」评价。评分不会公开原始数据，也不能购买或刷量。
 
 ## 6. 更新版本
 

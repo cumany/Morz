@@ -85,7 +85,7 @@ Morz is in **closed beta** — installers are not published here yet. Ask for a 
 
 ## Downloads and auto-updates
 
-- Free desktop installers live under <https://dl.morz.app/> (`v0.1.x/`); each platform also ships a minisign signature for the updater.
+- Free desktop installers live under <https://dl.morz.app/> (`v0.2.x/`); each platform also ships a minisign signature for the updater.
 - Installer signatures are verified with minisign — a mirror cannot inject code.
 - The portable `.exe` cannot auto-update; use the installer for in-app updates.
 

@@ -25,7 +25,7 @@ Morz 的插件方向。它的用途是**迁移**——把已有 Obsidian 插件�
 一个文件夹，两个文件：
 
 ```
-my-plugin/
+morz-reading-progress/
 ├── manifest.json
 └── main.js
 ```
@@ -34,7 +34,7 @@ my-plugin/
 
 ```json
 {
-  "id": "reading-progress",
+  "id": "morz.reading-progress",
   "name": "Reading progress",
   "nameI18n": { "zh": "阅读进度" },
   "version": "1.0.0",
@@ -49,7 +49,7 @@ my-plugin/
 
 | 字段 | 说明 |
 |---|---|
-| `id` | 唯一 id，小写字母、数字、短横线。同一个 id 视为同一个插件 |
+| `id` | 唯一 id，建议只使用小写字母、数字、`.`、`-`、`_`（以字母或数字开头）。**建议以 `morz.` 开头**（如 `morz.my-plugin`），不强制；已有不带前缀的 id 继续有效。发布后不要修改，也不要复用官方内置插件已有 id。同一个 id 视为同一个插件 |
 | `sdk` | 必须是 `1`，否则会被当成 Obsidian 兼容插件加载 |
 | `main` | 入口文件名，默认 `main.js` |
 | `styles` | 可选 CSS 文件名，例如 `"styles.css"`；原生插件不写就不会请求样式文件（用 `ctx.ui.addStyle` 注入时也不要写）。写 `false` 可显式关闭 |
@@ -172,8 +172,8 @@ module.exports = {
 - 市场条目由扫描器从 manifest 生成，支持字段：`minAppVersion`、`permissions`、`sha256`（自动计算）、
   `homepage`、`changelog`、`icon`（一张图，128×128 推荐，市场显示 24px）；`trust` 由索引来源决定
   （社区索引为 `community`，官方精选由维护者设置）。插件不支持截图轮播。
-- **`minAppVersion` 写核心版本（0.3.x），不是免费线展示的 0.1.x**：免费版客户端内部也用
-  核心版本做兼容检查；写 `0.1.x` 会让老核心误判为兼容。取你实际测试通过的最低 `0.3.x`。
+- **`minAppVersion` 写核心版本（0.4.x），不是免费线展示的 0.2.x**：免费版客户端内部也用
+  核心版本做兼容检查；写 `0.2.x` 会让老核心误判为兼容。取你实际测试通过的最低 `0.4.x`。
 - 国内下载会自动走 jsDelivr / 公共 GitHub 加速线路（按延迟自动选）；作者不需要自己处理加速地址。
 
 ### 官方与社区索引
@@ -232,6 +232,9 @@ ctx.views.register({
   实时预览 / 阅读 / 导出共用，`context.mode` 区分场景。
 - 样式可直接使用 Obsidian 风格变量别名（`--background-primary`、`--text-normal`、`--interactive-accent` 等），
   宿主按当前主题注入；manifest 的 `platforms` 声明支持平台。
+- 图标选择器用 `ctx.ui.icons.list()` / `render(name, size?)`；命令启动器或快捷键面板用
+  `ctx.commands.list({ includeHidden?, includeDisabled? })` / `run(id)` / `onChange(cb)`，
+  可枚举并执行内置和所有插件注册的命令。
 - 接收文件树/系统文件/文本拖入用 `ctx.ui.dropTarget(element, { onDrop })`（三端统一，桌面壳
   原生拖放也按坐标路由）；从插件发起拖拽用 `ctx.ui.startDrag(pointerEvent, payload, opts)`。
 - 完整 API 见 [[PLUGIN-SDK]]。

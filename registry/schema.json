@@ -186,6 +186,34 @@
           "type": "string",
           "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+"
         },
+        "kind": {
+          "enum": [
+            "theme",
+            "style"
+          ],
+          "description": "theme=完整主题（默认）；style=样式片段，只提供 slots 里的槽位模块，不能当底主题"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "colors",
+              "typography",
+              "headings",
+              "code",
+              "lists",
+              "quote",
+              "tables",
+              "misc",
+              "sidebar",
+              "titlebar",
+              "statusbar"
+            ]
+          },
+          "description": "样式片段必填；带 modules/ 的完整主题也用它声明提供了哪些槽位"
+        },
         "tag": {
           "type": "string"
         },
@@ -194,13 +222,16 @@
           "pattern": "^[0-9a-fA-F]{7,40}$"
         },
         "theme": {
-          "type": "string"
+          "type": "string",
+          "description": "主题 CSS 路径，默认 theme.css；样式片段可省略"
         },
         "manifest": {
-          "type": "string"
+          "type": "string",
+          "description": "manifest 路径，默认 manifest.json；同一仓库多个样式片段时写各自子目录，如 dir/manifest.json"
         },
         "preview": {
-          "type": "string"
+          "type": "string",
+          "description": "预览图：相对仓库根（合集仓库写 <dir>/preview.png）或 https:/data:"
         },
         "changelog": {
           "type": "string"
@@ -228,7 +259,27 @@
             "community"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "style"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "slots",
+              "minAppVersion"
+            ]
+          }
+        }
+      ]
     }
   }
 }

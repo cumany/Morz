@@ -8,9 +8,9 @@ aliases:
 写一个 Morz 插件只需要两个文件：`manifest.json` + `main.js`。
 不需要构建工具，不需要打包，不需要 Node。
 
-> **发布时的 `minAppVersion` 写核心版本（0.3.x），不是免费线展示的 0.1.x**：
-> 免费版客户端内部也用核心版本做兼容检查，写 `0.1.x` 会让老核心误判为兼容。
-> 取你实际测试通过的最低 `0.3.x`，对应本页能力说明里的「宿主 0.3.x+」。
+> **发布时的 `minAppVersion` 写核心版本（0.4.x），不是免费线展示的 0.2.x**：
+> 免费版客户端内部也用核心版本做兼容检查，写 `0.2.x` 会让老核心误判为兼容。
+> 取你实际测试通过的最低 `0.4.x`，对应本页能力说明里的「宿主 0.4.x+」。
 
 v1.30 增量（宿主 0.3.21+）：
 - **自定义文件类型视图**：`ctx.views.register({ accepts: [".canvas", ".board.md"], ... })` 让插件接管
@@ -42,6 +42,11 @@ v1.30 增量（宿主 0.3.21+）：
   浏览器、Android 与桌面壳接收文件树条目（`tree`）、系统文件（`files`）与文本（`text`）；
   `ctx.ui.startDrag(pointerEvent, payload, options?)` 发起指针拖拽，可落到插件投放区、
   编辑器或文件树（`vault:write`），不依赖 WebView2 的 HTML5 DnD。
+- **图标目录**：`ctx.ui.icons.list()` 返回宿主内置 + Lucide 图标目录（`{ name, source }`）；
+  `ctx.ui.icons.render(name, size?)` 生成宿主统一尺寸/描边的图标元素，供插件做图标选择器或按钮。
+- **命令枚举与执行**：`ctx.commands.list({ includeHidden?, includeDisabled? })` 列出内置与
+  所有插件注册的命令（元数据快照，含快捷键与可见/可用态）；`ctx.commands.run(id)` 走宿主统一
+  命令入口执行；`ctx.commands.onChange(cb)` 订阅命令注册表结构变化。
 
 v1.29 增量（宿主 0.3.20+）：
 - **`ctx.markdown.renderCode(source, lang, opts?)`**：在 `codeBlock` handler 内部复用
@@ -247,7 +252,7 @@ v1.9 新增一项：
 
 ```json
 {
-  "id": "my-plugin",
+  "id": "morz.my-plugin",
   "name": "My plugin",
   "nameI18n": { "zh": "我的插件" },
   "version": "1.0.0",
@@ -262,6 +267,12 @@ v1.9 新增一项：
 
 > `"sdk": 1` 是关键：它声明这是 Native SDK 插件（走窄接口通道）。
 > 不写这个字段的会被当作 Obsidian 兼容插件处理。
+
+**插件 id 命名建议（不强制）**：新插件建议统一以 `morz.` 开头（如 `morz.my-plugin`），
+放在 Morz 插件命名空间下，降低与其它插件冲突的概率。建议只使用小写字母、数字、`.`、`-`、`_`，
+以字母或数字开头；发布后不要修改 id（命令、设置、存储和 `morz://plugin/<id>` 都以它为键）。
+已有不带前缀的 id 继续有效，不做强制迁移；请不要复用官方内置插件已占用的 id
+（如 `morz.dataview`、`morz.sidenote`）。
 
 **名称与描述必须中英成对**：`name` / `description` 写规范英文（插件管理器的默认值、
 英文界面、市场检索都用它），`nameI18n` / `descriptionI18n` 按语言代码提供译文，
@@ -385,7 +396,7 @@ for (const { path } of files) {
 const result = await ctx.vault.editMany({
   edits,
   replan: (path, current) => locate(current),
-  userEvent: "input.my-plugin",
+  userEvent: "input.morz.my-plugin",
   onProgress: (done, total) => showProgress(done, total),
 });
 ```
@@ -1008,7 +1019,8 @@ await ctx.daily.open(new Date(2026, 10, 20));
 | `panel({ id, name, icon, render })` | 右侧栏面板。**默认不显示**（UI 克制）：用户在右栏空白处右键勾选后才挂载，勾选状态随布局持久化。自动附带一个打开命令 |
 | `openPanel(id)` | 打开本插件注册的面板（状态栏条目点击、命令跳转） |
 | `statusBar({ id?, text, title?, onClick? })` | 状态栏条目，返回可刷新句柄。**默认显示**，用户可在状态栏右键「插件状态项」逐个隐藏；同一插件注册多个状态项时务必声明稳定的 `id`，显隐按它记忆 |
-| `ribbon({ title, icon, onClick })` | 图标按钮（v1 渲染在状态栏；与状态项同规则：默认显示，可在状态栏右键隐藏） |
+| `ribbon({ title, icon, onClick })` | 图标按钮（v1 渲染在状态栏；与状态项同规则：默认显示，可在状态栏右键隐藏）。`icon` 接受内置/Lucide 图标名（如 `"layout-dashboard"`）或原始 SVG 片段 |
+| `icons` | （v1.30）宿主图标目录：`icons.list()` 列出 `{ name, source: "builtin" \| "lucide" }[]`（内置在前、Lucide 按名称排序）；`icons.render(name, size?)` 返回统一风格的图标元素，未知名称返回 `null` |
 | `notice(msg, { kind, timeout })` | 右上角提示；`kind` 支持 `info` / `success` / `warning` / `error`（v1.20） |
 | `input(options)` | 单行输入框（v1.23）：`{ title, message?, placeholder?, value?, password?, validate? }` → `Promise<string \\| null>`；校验失败会带着错误文案重开 |
 | `confirm(options)` | 确认框（v1.23）：`{ title, message?, confirmLabel?, cancelLabel?, danger? }` → `Promise<boolean>` |
@@ -1108,6 +1120,18 @@ sourceEl.addEventListener("pointerdown", (event) => {
   （文本插入光标处；`tree` 条目插入链接或按边缘分屏）→ 文件树（目录行复制/移动，`tree` 载荷）。
 - 不发起系统级拖出（拖到其他应用）；浏览器里的外部拖出仍可由插件自己监听 `dragstart`。
 - `startDrag` 的 `tree` 载荷会在宿主移动/复制文件，需要插件声明 `vault:write` 权限。
+
+#### `icons` — 图标目录（v1.30）
+
+```js
+const icons = ctx.ui.icons.list();       // [{ name: "sidebar", source: "builtin" }, { name: "layout-dashboard", source: "lucide" }, …]
+const el = ctx.ui.icons.render("layout-dashboard", 16); // HTMLElement | null，宿主统一描边/尺寸
+iconButton.append(el);
+```
+
+- `list()` 与宿主图标选择器同源：内置图标在前，其余 Lucide 图标按名称排序；每次返回副本，插件可安全修改。
+- `render(name, size?)` 的 `size` 默认 18，限制在 8–64；未知名称返回 `null`。没有额外权限要求，
+  旧宿主没有 `ctx.ui.icons` 时先 `if (ctx.ui.icons)` 判断。
 
 `statusBar()` 额外返回 `element`、`refresh()`、`update()`；滚动/定时变化需要主动刷新时用它：
 
@@ -1893,6 +1917,35 @@ editor.destroy();
 - `onFocus` / `onBlur`（v1.30）：焦点在编辑器内部移动不会重复触发。
 - 缩放：CodeMirror 6.43 已支持 CSS transform 缩放（`scaleX/scaleY` 测量），
   插件直接对容器设置 `transform: scale(...)` 即可，无需额外 API。
+
+### `ctx.commands` — 命令枚举与执行（v1.30）
+
+无额外权限要求；旧宿主没有该字段，使用前先 `if (ctx.commands)`。命令 id 为宿主内置 id
+（如 `file.save`、`view.focus`）或插件命令 id（`${pluginId}:${id}`）。
+
+| 方法 | 说明 |
+|---|---|
+| `list(options?)` | 列出内置 + 所有插件注册的命令，返回 `CommandInfo[]` 元数据快照（不含回调函数）。默认与命令面板一致，只返回 `visible && enabled` 的命令；`{ includeHidden: true }` / `{ includeDisabled: true }` 可取隐藏/禁用项 |
+| `run(id)` | 按 id 执行命令，走宿主统一入口：内测锁、可见/可用校验、错误隔离与统计都与命令面板一致。未找到、不可见或当前不可用返回 `false`；被受理返回 `true`（异步错误由宿主提示） |
+| `onChange(cb)` | 命令注册表结构变化（插件加载/卸载、命令注册/注销）时触发；返回取消函数。同一次同步批量注册会合并成一次通知；动态 `visible/enabled` 变化不会触发，需要时重新 `list()` |
+
+`CommandInfo` 字段：`id`、`name`（当前界面语言下的显示名）、`source: "builtin" | "plugin"`、
+`pluginId?`（插件命令归属）、`shortcuts: string[]`（当前生效快捷键，主键在前）、`visible`、
+`enabled`、`locked?`（内测锁定入口，执行会打开说明面板）。
+
+```js
+const all = ctx.commands.list({ includeHidden: true, includeDisabled: true });
+const pluginCommands = all.filter(cmd => cmd.source === "plugin" && cmd.pluginId === "other.plugin");
+for (const cmd of all.filter(item => item.visible && item.enabled && item.id.startsWith("view."))) {
+  myPaletteItem(cmd.name, cmd.shortcuts, () => ctx.commands.run(cmd.id));
+}
+const off = ctx.commands.onChange(() => renderMyCommandLauncher());
+```
+
+- `list()` 默认过滤与命令面板一致；需要展示全部命令时传 `includeHidden` / `includeDisabled`。
+- 不要假设插件命令一定会出现在列表里：插件可能未启用，或 `visible/enabled` 当前返回 false。
+- `run()` 不绕过确认框与权限检查，危险命令由命令自身确认；不要用它递归触发自己的命令。
+- 内置命令名称会按当前语言本地化；插件命令名由注册方提供（宿主自动加 `${插件名}: ` 前缀）。
 
 ### `ctx.render` — 宿主渲染服务（v1.30）
 

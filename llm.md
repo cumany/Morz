@@ -18,6 +18,7 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 - **写新插件**：直接用 Native SDK。
 - **迁移 Obsidian 插件**：目标是**转换**，不是让原插件在 Morz 里原样运行。Obsidian
   兼容层已冻结，只用于对照旧行为；最终产物必须是用 `ctx` 重写的 Native SDK 插件。
+- **写/改主题或样式片段**：完整主题或可混搭模块见 §9；不要改 `src/obsidian/` 兼容层。
 
 ## 2. 硬约束（违反即失败）
 
@@ -48,7 +49,7 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 
 ```json
 {
-  "id": "my-plugin",
+  "id": "morz.my-plugin",
   "name": "My plugin",
   "nameI18n": { "zh": "我的插件" },
   "version": "1.0.0",
@@ -63,7 +64,9 @@ Morz 插件 = `manifest.json` + `main.js`。`main.js` 导出 `activate(ctx)` / `
 }
 ```
 
-`minAppVersion` 写核心版本（0.3.x），不要写免费线展示的 0.1.x；取实际测试通过的最低 `0.3.x`。
+`id` 建议以 `morz.` 开头（如 `morz.my-plugin`），不是硬约束；已有不带前缀的 id 继续有效，发布后不要修改，也不要复用官方内置插件已有 id。
+
+`minAppVersion` 写核心版本（0.4.x），不要写免费线展示的 0.2.x；取实际测试通过的最低 `0.4.x`。
 
 `name` / `description` 写英文规范名，`nameI18n` / `descriptionI18n` 至少提供 `zh`；
 宿主用 `manifestName()` 按界面语言显示，插件不要自己判断语言或写死中文。
@@ -124,6 +127,8 @@ module.exports = {
 | 复用 AI 助手已配置的模型/密钥 | `ctx.ai.status()/complete()/run()`（v1.28，需 `permissions: ["ai"]`；插件自带提示词与 tools，`ctx.ai.tools()` + `hostTools` 可复用宿主只读工具） |
 | 复用内置格式命令 | `ctx.editor.runCommand` |
 | 主区域自定义视图 | `ctx.views.register`（v1.30 支持 `accepts` 文件类型路由 / `file` / `beforeClose` / `keymap`） |
+| 图标目录 | `ctx.ui.icons.list()` / `render(name, size?)`（v1.30，内置 + Lucide 图标） |
+| 命令枚举 / 执行 | `ctx.commands.list({ includeHidden?, includeDisabled? })` / `run(id)` / `onChange(cb)`（v1.30，含内置与所有插件命令） |
 | 文件读写事务 / 链接 / 媒体 URL | `ctx.vault.process / mkdir / uniquePath / resolveLink / resourceUrl`（v1.30） |
 | 公式 / Mermaid / PDF 渲染 | `ctx.render.math / diagram / pdf`（v1.30，复用宿主库） |
 | 打开文档 | `ctx.openFile` |
@@ -197,7 +202,43 @@ module.exports = {
 - [ ] 停用后无残留监听、定时器、DOM、编辑器扩展；
 - [ ] 桌面与 Web（如目标包含）都跑过主要流程。
 
-## 9. 参考
+## 9. 主题 / 样式片段开发速查
+
+- **完整主题**：公开仓库根目录放 `manifest.json` + `theme.css`（可选 `theme-dark.css` /
+  `theme-light.css` / `export.css` / `assets/`），打与 `manifest.version` 一致的 tag；
+  仓库 topic 用 `morz-theme`，市场会自动发现，不需要提 PR。
+- **可混搭主题**：额外提供 `modules/<slot>.css`（+ 可选 `<slot>-dark.css` / `<slot>-light.css`）。
+  11 个槽位：`colors`、`typography`、`headings`、`code`、`lists`、`quote`、`tables`、`misc`、
+  `sidebar`、`titlebar`、`statusbar`，另可有 `base`（光标/默认字体与主 `@settings`，不参与混搭）。
+  文件名就是槽位名，`manifest.json` 与市场索引都要列出相同的 `slots`。
+- **样式片段（`kind: "style"`）**：只提供 `manifest.json` + `modules/<slot>.css`（可带明暗补丁），
+  不写 `theme.css`、不能当底主题，只作为混搭来源；`slots` 必须非空，发布时
+  `manifest.json` 与索引条目都要写 `"kind": "style"` 和相同 `slots`，并写
+  `minAppVersion >= "0.4.0"`。装好后出现在「已安装样式」区，不会替换当前主题。
+- **一个仓库多个样式片段（合集仓库）**：根目录不放 `manifest.json`，每个片段一个顶层子目录
+  （`manifest.json` + `modules/<slot>.css` + 可选 `preview.png`），整个仓库仍用一个 `morz-theme` topic
+  和 Release tag；索引条目的 `repo` 相同，但 `manifest` 指向各自子目录（如 `colored-folders/manifest.json`），
+  `preview` 写仓库根相对路径（如 `colored-folders/preview.png`）。扫描器与 `validate.mjs` 都会校验
+  `kind` / `slots` / `minAppVersion >= 0.4.0` 并拒绝重复的 `repo` + `manifest` 组合。
+- **槽位设置项**：模块 CSS 可带 Style Settings 注释块（`/* @settings ... */`），每个可配置项
+  标 `slot: <槽位>`；用户混搭该槽位后会看到对应设置，混搭下拉里该来源名前会自动标 `⚙`。
+- **外壳背景约定**：`sidebar` / `titlebar` / `statusbar` 混搭时默认「背景色跟随主题」，
+  组合器会追加背景覆盖（侧栏取 `--ui-panel`，标题栏/状态栏取
+  `--ui-titlebar-bg` / `--ui-statusbar-bg` 回退 `--ui-bg`）。外壳模块不要写死背景色或只依赖
+  自己 `colors` 模块里的私有变量；主题若想固定自己的标题栏/状态栏底色，在 `colors` 模块定义
+  `--ui-titlebar-bg` / `--ui-statusbar-bg`（如 Blue Topaz 取 `var(--bt-sidebar)`）。
+- **通用字段**：`id`（务必写，稳定不变）、`name` / `nameEn`、`version`、`author`、
+  `description`、`repo`、`homepage`、`preview`（建议 512×288）、`modes`、`kind`、`slots`、
+  `minAppVersion`（写核心 `0.4.x`，不要写免费线 `0.2.x`）。市场索引条目必须带 `repo`、
+  `version` 与 `tag`/`commit`；`repo` 也用于 README 说明弹窗和仓库入口。
+- **README**：仓库放 `README.zh.md` / `README_zh.md` 等时中文界面优先读中文，缺失回退
+  `README.md`；主题/样式片段的 README 在已安装卡片、混搭行、主题设置页和市场卡片都能直接打开。
+- **校验与底线**：老式只有 `theme.css` 的整包主题继续保持可用；别改插件 SDK、`.md` 格式、
+  `src/obsidian/` 兼容层。改主题模块后跑 `node scripts/theme-check.mjs <主题目录>`；
+  发布规则与索引校验见 https://morz.app/docs/publishing 和 `registry/validate.mjs`。
+- 详细主题规范：https://morz.app/docs/theme-development
+
+## 10. 参考
 
 - 完整插件开发：https://morz.app/docs/plugin-development
 - API 全表：https://morz.app/docs/plugin-sdk
