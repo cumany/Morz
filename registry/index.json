@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Morz 官方索引",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-30",
   "plugins": [
     {
       "id": "morz.extract-note",
@@ -269,6 +269,87 @@
         "titlebar",
         "statusbar"
       ]
+    },
+    {
+      "id": "morz-qingyu",
+      "name": "清屿",
+      "nameEn": "Qingyu",
+      "description": "浅灰底上的白色浮动面板：大圆角、细描边、柔和阴影，蓝色胶囊主按钮与浅灰胶囊选中行，疏朗的现代客户端气质。明暗成对。",
+      "author": "Morz",
+      "repo": "cumany/morz-qingyu",
+      "version": "1.3.4",
+      "tag": "v1.3.4",
+      "minAppVersion": "0.4.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.png",
+      "changelog": "1.3.4：修复槽位归属（右栏/菜单弹窗/工作区按钮/通用输入框归 colors 槽，侧栏搜索/筛选归 sidebar 槽），默认外观不变；补发布字段（repo/homepage/license/minAppVersion）。",
+      "stars": 0,
+      "pushedAt": "2026-12-30",
+      "sha256": {
+        "manifest": "be099afd8cd4a1ec40026489cfb23678ea22c9e556f55d613f9b6a7366327b5d",
+        "theme.css": "6bcdc8ac13fc0ca0281b7340dd5f1b8be65171c9d065a884e50282a33f8f7c97",
+        "modules/code-dark.css": "253ee42a783a607ea103b494442f52a55b9f138c5c2dd51f98b31f0fbe0a2c87",
+        "modules/code.css": "3b4f9bf1f9d2fefcda4e1febdf1cbab21226d812b5e62cff3fffbc4f4b16f91f",
+        "modules/colors-dark.css": "c99e2b54179323a5befc13ac1a278a06d0cd02d371e8a1d20670874efa384a69",
+        "modules/colors.css": "43fa752cf69e302cc9d66e30f683a2fb8ab9c9b5fe44cb40cda099e8725a1830",
+        "modules/headings-dark.css": "069afada365ba7e70b8101caa40ae2b0cc32b26ba586deaad2bfd252cc9983b5",
+        "modules/headings.css": "7de686c8faa92483b79db7e4fcf9cb9d8828e9cb2cda75051a4d45cd14c4ab3d",
+        "modules/lists-dark.css": "38ea7d908e5c7f23c5c4982beaf78729d9475c9c65215e397ef9563b13d750c8",
+        "modules/lists.css": "e8e2a89fb3d49ecda214fb646e2f9e23268c2e3244fe46a164b42d2eeaa86f72",
+        "modules/misc-dark.css": "6e03317c270e2d556316c78502f59ef1e267e3df6b5828a56139bc3d6f4cd0e4",
+        "modules/misc.css": "f8a7d0ed6422c4b3c5dfa2594d8c7aa76511221fbb713240910f561dcef041fa",
+        "modules/quote-dark.css": "9c784e997d821ea50a4abdc84612b0725f5a21b54dfe1e4a9c98a625dbd74d91",
+        "modules/quote.css": "5e090b4f08cbba91430eab4b2ad3e76316e0223f28e787c4259c6e238587cba5",
+        "modules/sidebar-dark.css": "8e1c4d298ad22abc3bb78b4caf2cc047747eb4e263902dd801c4075087adcd41",
+        "modules/sidebar.css": "c73fc843426cf7b61b064a5abc000f9397c880d5c0a4dd74e86ebecf73636cc3",
+        "modules/statusbar-dark.css": "63017e002e5481750ae9d513d42ab979c84c9bc3a64e466e9e5a9af79455b582",
+        "modules/statusbar.css": "41c7f0c08e94ce3d3df7b3336874886a345f27fd8db983f756547d0a3696f7a0",
+        "modules/tables-dark.css": "eb1bbf58bf3ca18941feebc8764bd094e2adb71f6a9bfb7e0682432a27000bdf",
+        "modules/tables.css": "b5e163058a7039ba14f391e33b22ae93cb981fff90ee884b455935e99c386f0f",
+        "modules/titlebar-dark.css": "d66cc72809bcbd2036f27cfe8ffc62b04f6089f129e79a802ce207d2275e4cfe",
+        "modules/titlebar.css": "2a3d4a917b5e1be1653f813ecc807b724ad0035947a5a9bde6de64554f7a5f12",
+        "modules/typography.css": "2a6f78ffa0e5c47046fa333a17469b0663c033ede9b931912d5e85aaf9c888fc"
+      },
+      "slots": [
+        "colors",
+        "typography",
+        "headings",
+        "code",
+        "lists",
+        "quote",
+        "tables",
+        "misc",
+        "sidebar",
+        "titlebar",
+        "statusbar"
+      ]
+    },
+    {
+      "id": "morz-molan",
+      "name": "墨栏",
+      "nameEn": "Molan",
+      "description": "明暗双版：微颗粒墨底外框、标题栏与左右侧栏（墨底色墨炭/玄青/松烟/紫檀、强调色朱红/松绿/墨蓝均可切换），亮色暖白浮动主面板，暗色笔记区从墨底派生同系深色、侧栏不变。",
+      "author": "Morz",
+      "repo": "cumany/morz-molan",
+      "version": "1.4.4",
+      "tag": "v1.4.4",
+      "minAppVersion": "0.4.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.png",
+      "changelog": "1.4.4：补发布字段（repo/homepage/license/minAppVersion），样式无变化。",
+      "stars": 0,
+      "pushedAt": "2026-12-30",
+      "sha256": {
+        "manifest": "a161406b9799d6223521b30e94fa7d8029ca68c2c0845828899b6712c223cf20",
+        "theme.css": "5ff717f8fc0817e0871e25de20f5585bbd66cde66044f473006e7d422ee3268a",
+        "theme-dark.css": "fd0121a52baa418f41816764027d3cf9a9814a14b5db3bb437a7a657e5653463"
+      }
     }
   ]
 }
