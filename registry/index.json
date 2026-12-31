@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Morz 官方索引",
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "plugins": [
     {
       "id": "morz.extract-note",
@@ -193,22 +193,22 @@
       },
       "author": "Morz",
       "repo": "cumany/morz-zh-segmenter",
-      "version": "1.0.0",
-      "tag": "v1.0.0",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
       "minAppVersion": "0.3.18",
       "permissions": [
         "editor:word-segmenter",
         "settings"
       ],
       "icon": "icon.svg",
-      "changelog": "首个版本：基于 segmentit 的增强中文分词，Ctrl+B / Ctrl+方向键 / 双击选词统一词边界；插件设置可关闭并回退宿主内置分词。",
+      "changelog": "1.0.1：词典改为空闲时间分片加载，加载完成前继续用内置分词、不卡编辑；关闭开关或卸载立即取消加载并释放词典。",
       "homepage": "https://github.com/cumany/morz-zh-segmenter",
       "category": "editing",
       "stars": 0,
-      "pushedAt": "2026-12-15",
+      "pushedAt": "2026-12-31",
       "sha256": {
-        "manifest": "5dad079fc529904917052b89741dd0295fdac8264b0ccf1fa1f1ee5e65077a73",
-        "main": "2bf0d2ed3444b6e2d8f61d402eeecbceece04aabe75cb34e4d9ef600ffeb9bdd"
+        "manifest": "a560ffd6d002335ea152b16222e77cc6446c2f66918ac71a2c2526ed53ad67a3",
+        "main": "1ac25a2550445235fdd517a1c49ea35935128a1e3b9f2644c3785aac644c7bb6"
       }
     }
   ],
