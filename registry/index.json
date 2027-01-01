@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "name": "Morz 官方索引",
+  "updatedAt": "2026-12-31",
+  "plugins": [
+    {
+      "id": "morz.extract-note",
+      "name": "摘出为新文档",
+      "category": "editing",
+      "description": "把选中的内容摘出为新文档，原文替换为指向它的链接。",
+      "author": "Morz",
+      "repo": "cumany/morz-extract-note",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.4",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "editor:insert",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-extract-note",
+      "stars": 0,
+      "pushedAt": "2026-11-19",
+      "sha256": {
+        "manifest": "89baf70a6b8c6c34663a49c0f6917ca972ea8f55fdeb27d77699b0bb937b90ad",
+        "main": "c09dfde1add9a4403f4fd6a9c7a003091be7ddc617821436ef4e94ad9b0309d7"
+      }
+    },
+    {
+      "id": "morz.reading-progress",
+      "name": "阅读进度",
+      "category": "navigation",
+      "description": "在状态栏显示当前文档的阅读进度和剩余时间。",
+      "author": "Morz",
+      "repo": "cumany/morz-reading-progress",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.0",
+      "permissions": [
+        "workspace",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-reading-progress",
+      "stars": 0,
+      "pushedAt": "2026-11-14",
+      "sha256": {
+        "manifest": "fdbc9f5b66c03c5cb34935314bf6412a0f5f53bea96ce6cfef9bb5ded594f755",
+        "main": "e09722ad97a9e793d9d7215b216426a09c44c684a3247cba0a662814bcfbc6c3"
+      }
+    },
+    {
+      "id": "morz.unused-assets",
+      "name": "未引用资源清理",
+      "category": "files",
+      "description": "扫描全库没有被任何 Markdown 引用的图片与附件，勾选后移入回收站。",
+      "author": "Morz",
+      "repo": "cumany/morz-unused-assets",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.4",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "views",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-unused-assets",
+      "stars": 0,
+      "pushedAt": "2026-11-19",
+      "sha256": {
+        "manifest": "c510168248bfe3fa6a00e3ed7d031f468e5532ff80ea6086ab1e095ff153e9f6",
+        "main": "3455eaa353e11de6e2b4549f705d2d6b38469aff8571549bddd344d1e97af4d9"
+      }
+    },
+    {
+      "id": "smart-filter",
+      "name": "智能筛选",
+      "category": "data",
+      "description": "按目录/标签/frontmatter 条件筛选全库文件，表格/列表/画廊视图，支持分页、结果内快速筛选、排序、选列与预设；frontmatter 标量可直接就地编辑。",
+      "author": "Morz",
+      "repo": "cumany/morz-smart-filter",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.2.0",
+      "permissions": [
+        "vault:read",
+        "vault:write",
+        "workspace",
+        "views",
+        "settings"
+      ],
+      "changelog": "1.0.1：补充分类元数据（数据任务）。",
+      "stars": 0,
+      "pushedAt": "2026-11-14",
+      "sha256": {
+        "manifest": "a02941e7dce7eb6720e0907bf2fac15b6b0ec013a3e84d20037fea4edd9ab75f",
+        "main": "fa03990a316fd7cafde74f2aa9db0746855638f8b84ad39cc87e13e20a44591e"
+      },
+      "icon": "icon.svg"
+    },
+    {
+      "id": "morz.drawio",
+      "name": "drawio",
+      "category": "visualization",
+      "description": "渲染 drawio 图（官方 GraphViewer），XML 内联可离线。",
+      "author": "Morz",
+      "repo": "cumany/morz-drawio",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.3.5",
+      "permissions": [
+        "http"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-drawio",
+      "sha256": {
+        "manifest": "760528daf9210413fb2c84b7d590715e8d4cae0d168266dbb2938c30db2de826",
+        "main": "b635b7a11c4b032dd3fa941cf37b68e37c96cfb1753f6a6bfc295135148ae1ca"
+      }
+    },
+    {
+      "id": "morz.plantuml",
+      "name": "PlantUML",
+      "category": "visualization",
+      "description": "PlantUML 图离线渲染：Rust 原生引擎，无需 Java / Graphviz，源码不出本机。",
+      "author": "Morz",
+      "repo": "cumany/morz-plantuml",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.3.5",
+      "permissions": [
+        "http"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：补充分类元数据；插件名称/描述与运行时文案支持中英文（旧宿主回退中文）。",
+      "homepage": "https://github.com/cumany/morz-plantuml",
+      "sha256": {
+        "manifest": "474b27cfceefb40ec682338d3c8be4b04b5d2b117ae26b85079b608d6d0f9762",
+        "main": "c905f6b529d7add0cc4742be60d55cb4df18344ab81ae830b476574a1395c868"
+      }
+    },
+    {
+      "id": "morz.pet",
+      "name": "Momo",
+      "nameI18n": {
+        "zh": "墨墨"
+      },
+      "category": "fun",
+      "description": "A white-bibbed tuxedo cat that types along with you, climbs to the window edge to nap, hunts a shaken pointer, melts into pets, gets bonked by paper balls, fends off a sneaky crab, and grows with your writing.",
+      "descriptionI18n": {
+        "zh": "一只白肚皮奶牛猫：跟着你敲键盘，犯困会自己爬到窗口上沿打盹、偶遇螃蟹；会追着晃动的鼠标捕猎、被摸会眯眼，删文字或删文件会掉纸团砸它，也会在雪里打盹、按码字数长大。"
+      },
+      "author": "Morz",
+      "repo": "cumany/morz-pet",
+      "version": "2.0.0",
+      "tag": "v2.0.0",
+      "minAppVersion": "0.3.8",
+      "permissions": [
+        "settings",
+        "views"
+      ],
+      "icon": "icon.svg",
+      "changelog": "2.0.0：白围兜 / 白肚皮奶牛猫；新增 MeltyCat 风格窗沿模式（手动开启后一直留在上面，打字也不下来）、捕猎、摸摸、纸团、下雪、螃蟹与主动打盹。猫自然睡着后、连续没打字达到阅读阈值（默认 5 分钟）或 10 分钟无互动时，会主动爬到窗沿继续睡并偶遇螃蟹；自动爬上去时打字会回桌面；删文字或删除文件都会掉纸团；打盹时鼠标晃动不会醒。",
+      "homepage": "https://github.com/cumany/morz-pet",
+      "stars": 0,
+      "pushedAt": "2026-12-26",
+      "sha256": {
+        "manifest": "8656e68833b2e39d5de9f8ae019af2610ddf7a8ce583deb1cdeb234b74fb362e",
+        "main": "7c3e498c288a2373c634581192690a15bf28bae11255bd6df8cd10dd522bf796"
+      }
+    },
+    {
+      "id": "morz.zh-segmenter",
+      "name": "中文分词",
+      "nameI18n": {
+        "zh": "中文分词",
+        "en": "Chinese segmentation"
+      },
+      "description": "为 Ctrl+B、Ctrl+方向键和双击选词提供更准确的中文分词（内置 segmentit 词典）。",
+      "descriptionI18n": {
+        "zh": "为 Ctrl+B、Ctrl+方向键和双击选词提供更准确的中文分词（内置 segmentit 词典，不增加主包体积）。",
+        "en": "More accurate Chinese word boundaries for Ctrl+B, Ctrl+Arrow and double-click word selection, powered by a bundled segmentit dictionary."
+      },
+      "author": "Morz",
+      "repo": "cumany/morz-zh-segmenter",
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "minAppVersion": "0.3.18",
+      "permissions": [
+        "editor:word-segmenter",
+        "settings"
+      ],
+      "icon": "icon.svg",
+      "changelog": "1.0.1：词典改为空闲时间分片加载，加载完成前继续用内置分词、不卡编辑；关闭开关或卸载立即取消加载并释放词典。",
+      "homepage": "https://github.com/cumany/morz-zh-segmenter",
+      "category": "editing",
+      "stars": 0,
+      "pushedAt": "2026-12-31",
+      "sha256": {
+        "manifest": "a560ffd6d002335ea152b16222e77cc6446c2f66918ac71a2c2526ed53ad67a3",
+        "main": "1ac25a2550445235fdd517a1c49ea35935128a1e3b9f2644c3785aac644c7bb6"
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "blue-topaz",
+      "name": "蓝托帕石",
+      "nameEn": "Blue Topaz",
+      "description": "Blue Topaz 的 Morz 适配版：托帕蓝、蓝色标题阶梯、着色引言与圆角代码/表格卡片，明暗成对。",
+      "author": "Morz",
+      "repo": "cumany/morz-bluetopaz",
+      "version": "1.1.1",
+      "tag": "v1.1.1",
+      "minAppVersion": "0.4.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.jpg",
+      "changelog": "1.1.1：修复「文件树文件 · 行圆角 / 胶囊」样式影响独立窗口列表页卡片的问题，文件树行本身的圆角与选中底色保持不变。",
+      "stars": 0,
+      "pushedAt": "2026-12-28",
+      "sha256": {
+        "manifest": "57280471a3c956251740243cb0e7571456a18a47c00aa5cac3f1c4047656ae80",
+        "theme.css": "bc13e79def2755f7b22dc9fca772056debce89d15b68d7d13eac1180b2be07c4",
+        "modules/colors.css": "26be1a601114bb258d494ceda96de5bf2e5aab2e82155fd8a2c0dddaedcdf067",
+        "modules/colors-dark.css": "89ade9fd17a76068f4bdfc71e62eb910eefcf4b5c51f6799262332c7c58902f8",
+        "modules/typography.css": "369b25d89bdcddfb3aa44670c77b9bf3e346219abb64eb4639eb95615e31f09d",
+        "modules/headings.css": "195c6cd013475ef0bd39286f39b55cb593808d878cef5f496039a827c4c575e5",
+        "modules/headings-dark.css": "dddf33dcf6fc3aa891da6af1e1d3596382ffa42c820edd289909e66bee054002",
+        "modules/code.css": "b26d2cba0b3b1b50eadb1fef586a665ae4a120ff5982c1eb6d3de41bf26328c9",
+        "modules/code-dark.css": "86cb869002d25ec09f7f7b99043f35061788d9dfd256f086146809749be23542",
+        "modules/lists.css": "b0d305238fc53ffe0e9c0bf0c9158bfc037e1c4f5037997d2aaa98a58aa7a05b",
+        "modules/lists-dark.css": "29c236a14c6110525a311e6ed770c0e7a805a108e106d8b901f01afdd0f9f029",
+        "modules/quote.css": "500be3717c54df652f417db64c4cd4108b92b20bac834277815b1fe188a99b5c",
+        "modules/quote-dark.css": "bb2f41dc9f8f1258f3cba9c252718d6b93ee28ebfd9b86971f135ef72e6220db",
+        "modules/tables.css": "fc9792c237dfbb28aa1c4b3738bea389d38fcd4d4201a3604bdc33aa451222b7",
+        "modules/tables-dark.css": "d0483d10f96a462b4a3951a5230cd6ce5ca84f10d027c1bbf41908e915c7db42",
+        "modules/misc.css": "ffbcf385df05542f2142dfd993c1153f619fea0370970dae7fb6cea5b6a3623e",
+        "modules/misc-dark.css": "0aa33da065bc30069bed958b97df537a2f4f76e3f7c02e7206c3c68f8b9804e1",
+        "modules/sidebar.css": "e115eac89ef6012a0e2be5e723bbab2f3ad3ff85ea960c40f34c0bec6cd6ebca",
+        "modules/sidebar-dark.css": "67f5adfb27e9a60f036d1eef9fc55cdb44453c77f3012985c257fb762edbb5fc",
+        "modules/titlebar.css": "4f7b49b5519458ddd295ce73156759c7c977b40650d57b09ed90f38b785c38b9",
+        "modules/titlebar-dark.css": "e44ba0a00736a27ec948d1f241f06668a126324f7966199d7fd3038062b8a221",
+        "modules/statusbar.css": "1e94747d40ada1b8a25ccb566afae11ed117a6bc5ba62b84c087e6dcb2bb1867",
+        "modules/statusbar-dark.css": "85e23cd95b2b8261a5bec3d69299cdf9db02a69e6c5f2c1a765687d9ea8bb8c2"
+      },
+      "slots": [
+        "colors",
+        "typography",
+        "headings",
+        "code",
+        "lists",
+        "quote",
+        "tables",
+        "misc",
+        "sidebar",
+        "titlebar",
+        "statusbar"
+      ]
+    },
+    {
+      "id": "morz-qingyu",
+      "name": "清屿",
+      "nameEn": "Qingyu",
+      "description": "浅灰底上的白色浮动面板：大圆角、细描边、柔和阴影，蓝色胶囊主按钮与浅灰胶囊选中行，疏朗的现代客户端气质。明暗成对。",
+      "author": "Morz",
+      "repo": "cumany/morz-qingyu",
+      "version": "1.3.4",
+      "tag": "v1.3.4",
+      "minAppVersion": "0.4.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.png",
+      "changelog": "1.3.4：修复槽位归属（右栏/菜单弹窗/工作区按钮/通用输入框归 colors 槽，侧栏搜索/筛选归 sidebar 槽），默认外观不变；补发布字段（repo/homepage/license/minAppVersion）。",
+      "stars": 0,
+      "pushedAt": "2026-12-30",
+      "sha256": {
+        "manifest": "be099afd8cd4a1ec40026489cfb23678ea22c9e556f55d613f9b6a7366327b5d",
+        "theme.css": "6bcdc8ac13fc0ca0281b7340dd5f1b8be65171c9d065a884e50282a33f8f7c97",
+        "modules/code-dark.css": "253ee42a783a607ea103b494442f52a55b9f138c5c2dd51f98b31f0fbe0a2c87",
+        "modules/code.css": "3b4f9bf1f9d2fefcda4e1febdf1cbab21226d812b5e62cff3fffbc4f4b16f91f",
+        "modules/colors-dark.css": "c99e2b54179323a5befc13ac1a278a06d0cd02d371e8a1d20670874efa384a69",
+        "modules/colors.css": "43fa752cf69e302cc9d66e30f683a2fb8ab9c9b5fe44cb40cda099e8725a1830",
+        "modules/headings-dark.css": "069afada365ba7e70b8101caa40ae2b0cc32b26ba586deaad2bfd252cc9983b5",
+        "modules/headings.css": "7de686c8faa92483b79db7e4fcf9cb9d8828e9cb2cda75051a4d45cd14c4ab3d",
+        "modules/lists-dark.css": "38ea7d908e5c7f23c5c4982beaf78729d9475c9c65215e397ef9563b13d750c8",
+        "modules/lists.css": "e8e2a89fb3d49ecda214fb646e2f9e23268c2e3244fe46a164b42d2eeaa86f72",
+        "modules/misc-dark.css": "6e03317c270e2d556316c78502f59ef1e267e3df6b5828a56139bc3d6f4cd0e4",
+        "modules/misc.css": "f8a7d0ed6422c4b3c5dfa2594d8c7aa76511221fbb713240910f561dcef041fa",
+        "modules/quote-dark.css": "9c784e997d821ea50a4abdc84612b0725f5a21b54dfe1e4a9c98a625dbd74d91",
+        "modules/quote.css": "5e090b4f08cbba91430eab4b2ad3e76316e0223f28e787c4259c6e238587cba5",
+        "modules/sidebar-dark.css": "8e1c4d298ad22abc3bb78b4caf2cc047747eb4e263902dd801c4075087adcd41",
+        "modules/sidebar.css": "c73fc843426cf7b61b064a5abc000f9397c880d5c0a4dd74e86ebecf73636cc3",
+        "modules/statusbar-dark.css": "63017e002e5481750ae9d513d42ab979c84c9bc3a64e466e9e5a9af79455b582",
+        "modules/statusbar.css": "41c7f0c08e94ce3d3df7b3336874886a345f27fd8db983f756547d0a3696f7a0",
+        "modules/tables-dark.css": "eb1bbf58bf3ca18941feebc8764bd094e2adb71f6a9bfb7e0682432a27000bdf",
+        "modules/tables.css": "b5e163058a7039ba14f391e33b22ae93cb981fff90ee884b455935e99c386f0f",
+        "modules/titlebar-dark.css": "d66cc72809bcbd2036f27cfe8ffc62b04f6089f129e79a802ce207d2275e4cfe",
+        "modules/titlebar.css": "2a3d4a917b5e1be1653f813ecc807b724ad0035947a5a9bde6de64554f7a5f12",
+        "modules/typography.css": "2a6f78ffa0e5c47046fa333a17469b0663c033ede9b931912d5e85aaf9c888fc"
+      },
+      "slots": [
+        "colors",
+        "typography",
+        "headings",
+        "code",
+        "lists",
+        "quote",
+        "tables",
+        "misc",
+        "sidebar",
+        "titlebar",
+        "statusbar"
+      ]
+    },
+    {
+      "id": "morz-molan",
+      "name": "墨栏",
+      "nameEn": "Molan",
+      "description": "明暗双版：微颗粒墨底外框、标题栏与左右侧栏（墨底色墨炭/玄青/松烟/紫檀、强调色朱红/松绿/墨蓝均可切换），亮色暖白浮动主面板，暗色笔记区从墨底派生同系深色、侧栏不变。",
+      "author": "Morz",
+      "repo": "cumany/morz-molan",
+      "version": "1.4.4",
+      "tag": "v1.4.4",
+      "minAppVersion": "0.4.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "preview": "preview.png",
+      "changelog": "1.4.4：补发布字段（repo/homepage/license/minAppVersion），样式无变化。",
+      "stars": 0,
+      "pushedAt": "2026-12-30",
+      "sha256": {
+        "manifest": "a161406b9799d6223521b30e94fa7d8029ca68c2c0845828899b6712c223cf20",
+        "theme.css": "5ff717f8fc0817e0871e25de20f5585bbd66cde66044f473006e7d422ee3268a",
+        "theme-dark.css": "fd0121a52baa418f41816764027d3cf9a9814a14b5db3bb437a7a657e5653463"
+      }
+    }
+  ]
+}

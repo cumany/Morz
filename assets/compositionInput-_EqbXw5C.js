@@ -1,0 +1,1 @@
+function e(e,t){let n=!1;return e.addEventListener(`compositionstart`,()=>{n=!0}),e.addEventListener(`compositionend`,()=>{n=!1,t(e.value)}),e.addEventListener(`input`,r=>{n||r.isComposing||t(e.value)}),()=>n}export{e as t};
